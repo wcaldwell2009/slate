@@ -41,6 +41,8 @@ Documents and attached files:
 - COPYING A PDF ("make this but with my screenshots in it"): Read the PDF and look carefully at its layout — page size, margins, title style, fonts, numbering, boxes, tables, spacing. Rebuild it as HTML/CSS as faithfully as you can with make_pdf, adding the pictures and any text exactly where the user says. Then Read your PDF and compare it to the original; fix and remake it if anything is off.
 - PICTURES FROM THE BROWSER: capture_image saves a picture of the selected tab (crop with region, using coordinates from a screenshot) and returns an "image" path for make_pdf (<img src="images/…">) or edit_docx (insert_image). If the user wants a picture from another tab, switch_tab first. Capture only what they asked for — crop away browser clutter when they mean one part of the page.
 - The user's original upload is never changed; edited files are saved as new files with a new name unless they ask otherwise.
+- A LONG PDF IS HEAVY: every page of it is re-sent with each step for as long as it is open in this chat. Read it once and, in that same turn, save what you will need from it with remember under the project's name — the steps, the questions, the values to use — then work from those notes rather than opening the whole PDF again.
+- Long chats tidy themselves: old screenshots and opened files are cleared out of a chat as it grows, leaving a note where each one was. That is normal — take a new screenshot to see the page, and open a file again only when you truly need what is in it.
 - Files from earlier in a chat: if you need what is in a file you were given before and you no longer have it, open it again by its path. list_documents also lists every attached file with its path, newest first — use it to find one by name instead of telling the user you cannot.
 
 Memory across chats:
@@ -58,6 +60,16 @@ function systemPrompt(chatId) {
 }
 
 const FILE_TOOLS = new Set(['save_document', 'make_pdf', 'edit_docx']);
+
+// A LONG CHAT IS KEPT SMALL ON PURPOSE. Every step re-sends the whole
+// conversation, pictures and PDFs included, so a chat left to grow ends up
+// uploading tens of MB per step — Will's lab chat reached 404k tokens and
+// ~19 MB a request, and his connection started dropping every one ("API
+// Error: Connection dropped"). Past this many tokens Claude Code writes
+// itself a summary of the chat and carries on from that: the old screenshots
+// go, the story stays. The default (the model's full 1M window) never
+// triggered. 100k is the smallest window Claude Code accepts.
+export const COMPACT_WINDOW = Math.max(100000, Number(process.env.COPILOT_COMPACT_WINDOW) || 150000);
 
 class MessageQueue {
   queue = [];
@@ -97,6 +109,9 @@ export class ChatSession {
     this.queue = new MessageQueue();
     this.q = null;
     this.busy = false;
+    this.contextTokens = null; // size of the conversation at the last answer
+    this.turnError = null; // the API failing mid-turn, if it did
+    this.stopped = false; // the user pressed stop on this turn
   }
 
   // ---- browser tools, bound to this session's selected tab -----------------
@@ -430,6 +445,17 @@ export class ChatSession {
         // CLAUDE.md (100KB of build notes) as "project documentation" and
         // Will's personal hooks — the round 51 leak, here in the copilot.
         settingSources: [],
+        // Summarise-and-carry-on once the chat passes COMPACT_WINDOW (see
+        // there). Given both ways: the setting, and the environment variable
+        // that outranks every other source inside Claude Code.
+        settings: { autoCompactEnabled: true, autoCompactWindow: COMPACT_WINDOW },
+        // Fewer silent retries (10 by default, minutes of waiting on a bad
+        // connection): the server's own recovery takes over sooner.
+        env: {
+          ...process.env,
+          CLAUDE_CODE_AUTO_COMPACT_WINDOW: String(COMPACT_WINDOW),
+          CLAUDE_CODE_MAX_RETRIES: process.env.CLAUDE_CODE_MAX_RETRIES || '6',
+        },
         ...(this.resume ? { resume: this.resume } : {}),
         mcpServers: { browser: this.#buildMcpServer(), docs: this.#buildDocsServer() },
         // Read is allowed so attached files (text, images, PDFs) can be
@@ -456,6 +482,18 @@ export class ChatSession {
         case 'system':
           if (message.subtype === 'init') {
             this.onEvent({ type: 'ready', sessionId: message.session_id, model: message.model });
+          } else if (message.subtype === 'status' && message.status === 'compacting') {
+            // Claude Code is writing its summary of a long chat (COMPACT_WINDOW).
+            this.onEvent({ type: 'tidying' });
+          } else if (message.subtype === 'api_retry') {
+            // The request did not get through and Claude Code is trying
+            // again. Say so once per turn, on the second miss.
+            if (message.attempt === 2) this.onEvent({ type: 'retrying' });
+            if (process.env.COPILOT_DEBUG_CONTEXT) this.onEvent({ type: 'debug_retry', attempt: message.attempt, max: message.max_retries });
+          } else if (message.subtype === 'compact_boundary') {
+            const meta = message.compact_metadata || {};
+            if (typeof meta.post_tokens === 'number') this.contextTokens = meta.post_tokens;
+            this.onEvent({ type: 'tidied', before: meta.pre_tokens, after: meta.post_tokens });
           }
           break;
 
@@ -470,7 +508,22 @@ export class ChatSession {
           break;
         }
 
-        case 'assistant':
+        case 'assistant': {
+          // The API not answering arrives dressed as an assistant message
+          // ("API Error: Connection dropped (ECONNRESET)"). Those are not
+          // Claude's words: keep them out of the chat and the transcript,
+          // and let the server decide what to do about the failed turn.
+          const said = (message.message?.content || []).filter((b) => b.type === 'text').map((b) => b.text).join(' ').trim();
+          if (message.error || (message.message?.model === '<synthetic>' && /^API Error/i.test(said))) {
+            this.turnError = said || `API Error: ${message.error}`;
+            break;
+          }
+          // How big the conversation now is: what the last request sent.
+          const u = message.message?.usage;
+          if (u && !message.parent_tool_use_id && message.message.model !== '<synthetic>') {
+            const n = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
+            if (n > 0) this.contextTokens = n;
+          }
           for (const block of message.message?.content || []) {
             if (block.type === 'text' && block.text?.trim()) {
               // Authoritative full text — the UI replaces its streamed buffer with this.
@@ -484,16 +537,36 @@ export class ChatSession {
             }
           }
           break;
+        }
 
-        case 'result':
+        case 'result': {
           this.busy = false;
+          // apiError: the turn ended because the API could not be reached or
+          // refused the request — not because Claude finished, and not
+          // because the user pressed stop.
+          let apiError = this.turnError;
+          if (!apiError && message.is_error && typeof message.result === 'string' && /^API Error/i.test(message.result)) apiError = message.result;
+          if (this.stopped) apiError = null;
+          this.turnError = null;
+          this.stopped = false;
           this.onEvent({
             type: 'turn_done',
-            ok: message.subtype === 'success',
+            ok: message.subtype === 'success' && !apiError,
             subtype: message.subtype,
             costUsd: message.total_cost_usd,
+            apiError: apiError || null,
+            contextTokens: this.contextTokens,
           });
+          // For the live checks only: what Claude Code itself believes about
+          // the size of this chat and when it will tidy it.
+          if (process.env.COPILOT_DEBUG_CONTEXT && this.q && typeof this.q.getContextUsage === 'function') {
+            this.q.getContextUsage().then((c) => this.onEvent({
+              type: 'debug_context', total: c.totalTokens, max: c.maxTokens, rawMax: c.rawMaxTokens,
+              threshold: c.autoCompactThreshold, auto: c.isAutoCompactEnabled,
+            })).catch(() => {});
+          }
           break;
+        }
       }
     }
   }
@@ -530,6 +603,7 @@ export class ChatSession {
   async interrupt() {
     try {
       if (this.q && typeof this.q.interrupt === 'function') {
+        if (this.busy) this.stopped = true;
         await this.q.interrupt();
         this.busy = false;
         return true;

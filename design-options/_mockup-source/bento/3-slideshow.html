@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slate — The Great Compromise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="t-slides">
+
+<!-- Icon set: drawn for Slate, one stroke weight. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7.500 3.500h6l5 5v10a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M13.500 3.500v5h5"/><path d="M9 13h6M9 16.500h3.500"/></symbol>
+    <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="12" rx="2.500"/><path d="M12 16.500V20M8.500 20h7M7.500 9h5M7.500 12.200h8"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5.200 4.600l4.900 13.600 2.400-5.700 5.700-2.400z"/><path d="M13.800 13.800l4.700 4.700"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.500c3.200 3.600 6 6.800 6 10.400a6 6 0 0 1-12 0c0-3.600 2.800-6.800 6-10.400z"/><path d="M9.300 14.300a2.800 2.800 0 0 0 2.300 2.600"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 0 1-13.100 5M4.500 12a7.500 7.500 0 0 1 13.100-5"/><path d="M17.800 3.400V7h-3.600M6.200 20.600V17h3.600"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.500l7 2.600v5.300c0 4.300-2.900 7.500-7 9.100-4.100-1.600-7-4.800-7-9.100V6.100z"/><path d="M9.200 12l2 2 3.600-3.800"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8.500 12.300l2.400 2.400 4.600-4.900"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></symbol>
+    <symbol id="i-corner" viewBox="0 0 24 24"><path d="M6 4.500V11a3.500 3.500 0 0 0 3.500 3.500H18M14.500 11l3.500 3.500-3.500 3.500"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4"/></symbol>
+    <symbol id="i-burst" viewBox="0 0 24 24"><path d="M12 3.500v17M3.500 12h17M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.500 19.500l.900-4.100L16.300 4.500a2.200 2.200 0 0 1 3.100 3.100L8.600 18.500z"/><path d="M14.500 6.300l3.100 3.100"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.500" rx="2.500"/><path d="M12 16.500V20M8.500 20h7M12 7v5.500M9.700 10.400l2.300 2.300 2.300-2.300"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.500v-11M7.500 8.500L12 4l4.500 4.500"/><path d="M4.500 14.500v3A2.500 2.500 0 0 0 7 20h10a2.500 2.500 0 0 0 2.500-2.500v-3"/></symbol>
+    <symbol id="i-align-left" viewBox="0 0 24 24"><path d="M4 6h16M4 10.500h10M4 15h16M4 19.500h10"/></symbol>
+    <symbol id="i-align-center" viewBox="0 0 24 24"><path d="M4 6h16M7 10.500h10M4 15h16M7 19.500h10"/></symbol>
+    <symbol id="i-align-right" viewBox="0 0 24 24"><path d="M4 6h16M10 10.500h10M4 15h16M10 19.500h10"/></symbol>
+    <symbol id="i-bullets" viewBox="0 0 24 24"><path d="M9.500 6.500H20M9.500 12H20M9.500 17.500H20"/><circle cx="4.800" cy="6.500" r="1.300" fill="currentColor" stroke="none"/><circle cx="4.800" cy="12" r="1.300" fill="currentColor" stroke="none"/><circle cx="4.800" cy="17.500" r="1.300" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-numbers" viewBox="0 0 24 24"><path d="M10 6.500h10M10 12h10M10 17.500h10"/><path d="M4.200 5.400l1.500-1v4.800"/><path d="M3.900 14.600c.300-1.100 2.800-1.200 2.800.300 0 1.200-2.800 2-2.800 3.600h3"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="M5.500 5.500h11M11 5.500L9 18.500"/><path d="M14.500 14.500l5 5M19.500 14.500l-5 5"/></symbol>
+    <symbol id="i-chev-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M13.500 4.500h6v6M19.500 4.500L11 13"/><path d="M17.500 14v3.500a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2H10"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M5.500 7.500v-2h13v2M12 5.500v13M9.500 18.500h5"/></symbol>
+    <symbol id="i-notes" viewBox="0 0 24 24"><path d="M5.500 5.500a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9l-5 5h-6a2 2 0 0 1-2-2z"/><path d="M18.500 14.500h-3a2 2 0 0 0-2 2v3"/><path d="M9 8.500h6M9 12h3.500"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.800 12s3.400-6.200 9.200-6.200 9.200 6.200 9.200 6.200-3.400 6.200-9.200 6.200S2.800 12 2.800 12z"/><circle cx="12" cy="12" r="2.700"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.200 13.800a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.100 1.100"/><path d="M13.800 10.200a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1.100-1.100"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <header class="nav">
+    <a class="brand" href="1-documents.html" aria-label="Slate">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="13" height="18" rx="5" fill="#2F5BFF"/>
+        <rect x="17" y="1" width="14" height="11" rx="5" fill="#FF7A1A"/>
+        <rect x="17" y="15" width="14" height="16" rx="5" fill="#7B3FF2"/>
+        <rect x="1" y="22" width="13" height="9" rx="4.500" fill="#F0358C"/>
+      </svg>
+      <b>Slate</b>
+    </a>
+
+    <nav class="tools" aria-label="Tools">
+      <a class="tool docs" href="1-documents.html"><span class="blob"><svg class="i"><use href="#i-doc"/></svg></span>Documents</a>
+      <a class="tool slides is-active" href="3-slideshow.html"><span class="blob"><svg class="i"><use href="#i-slides"/></svg></span>Slideshows</a>
+      <a class="tool copilot" href="4-copilot.html"><span class="blob"><svg class="i"><use href="#i-pointer"/></svg></span>Copilot</a>
+      <a class="tool marks" href="#"><span class="blob"><svg class="i"><use href="#i-drop"/></svg></span>Watermarks</a>
+    </nav>
+
+    <div class="utils">
+      <a class="util" href="#"><span class="blob"><svg class="i"><use href="#i-sync"/></svg></span><span><b>Canvas</b> synced 2:05 PM</span></a>
+      <a class="util" href="#"><span class="blob"><svg class="i"><use href="#i-shield"/></svg></span><b>Admin</b></a>
+    </div>
+  </header>
+
+  <main class="stage work-grid">
+
+    <!-- Left: what it is for, the slides, the export -->
+    <div class="col">
+
+      <section class="tile t-for">
+        <div class="for-body">
+          <div class="for-line">
+            <span class="lbl">For</span>
+            <span class="picker c-gov"><i class="dot" style="background:#E5B300"></i>U.S. Government<svg class="i"><use href="#i-chev-down"/></svg></span>
+          </div>
+          <div class="for-line">
+            <span class="lbl"><svg class="i"><use href="#i-corner"/></svg></span>
+            <span class="picker plain"><span>Constitutional Convention Presentation</span><svg class="i"><use href="#i-chev-down"/></svg></span>
+          </div>
+        </div>
+        <div class="for-due">
+          <div class="leaf"><small>DEC</small><b>17</b></div>
+          <div>
+            <div class="when">Due Thu, Dec 17</div>
+            <div class="sub">In 8 days</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tile t-strip">
+        <div class="tile-head">
+          <h2 class="tile-title">Slides</h2>
+          <span class="chip tiny right">7 slides</span>
+        </div>
+        <div class="minis">
+          <div class="mini is-title"><h4>The Great Compromise</h4><p>U.S. Government · Will Caldwell</p><span class="num">1</span></div>
+          <div class="mini is-on"><h4>Why they argued</h4><ul><li>Virginia Plan: seats by population</li><li>New Jersey Plan: one vote per state</li><li>Small states feared being outvoted</li></ul><span class="num">2</span></div>
+          <div class="mini"><h4>The Virginia Plan</h4><span class="num">3</span></div>
+          <div class="mini"><h4>The New Jersey Plan</h4><span class="num">4</span></div>
+          <div class="mini"><h4>How it was settled</h4><span class="num">5</span></div>
+          <div class="mini"><h4>Why it still matters</h4><span class="num">6</span></div>
+          <div class="mini"><h4>Sources</h4><span class="num">7</span></div>
+          <div class="mini add"><svg class="i"><use href="#i-plus"/></svg>Add a slide</div>
+        </div>
+      </section>
+
+      <a class="tile t-make" href="#">
+        <span class="mb"><svg class="i"><use href="#i-slides"/></svg></span>
+        <span><b>Make my PowerPoint</b><small>7 slides, saved as a .pptx</small></span>
+      </a>
+
+    </div>
+
+    <!-- Centre: the selected slide, as it will export, and its fields -->
+    <div class="col">
+
+      <section class="tile t-preview">
+        <div class="proj-head">
+          <a class="back" href="#"><span class="arrow"><svg class="i"><use href="#i-arrow-left"/></svg></span>Slideshows</a>
+          <div class="titlefield"><span>The Great Compromise</span><svg class="i"><use href="#i-pencil"/></svg></div>
+        </div>
+        <div class="stage-slide">
+          <div class="stage-cap">
+            <span class="pill"><i class="nb"><svg class="i"><use href="#i-chev-left"/></svg></i><span>Slide 2 of 7</span><i class="nb"><svg class="i"><use href="#i-chev-right"/></svg></i></span>
+            <span class="note"><svg class="i"><use href="#i-eye"/></svg>Preview — exactly as it will export</span>
+          </div>
+          <div class="slide-wrap">
+            <div class="slide">
+              <h3>Why they argued</h3>
+              <ul>
+                <li>Virginia Plan: seats by population</li>
+                <li>New Jersey Plan: one vote per state</li>
+                <li>Small states feared being outvoted</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tile t-fields">
+        <div class="slidenum"><small>SLIDE</small><b>2</b></div>
+        <div class="field title">
+          <div class="lab"><svg class="i"><use href="#i-type"/></svg>Title</div>
+          <div class="val">Why they argued</div>
+        </div>
+        <div class="field bullets lit">
+          <div class="lab"><svg class="i"><use href="#i-bullets"/></svg>Bullets <em>· one per line</em></div>
+          <div class="val">Virginia Plan: seats by population<br>New Jersey Plan: one vote per state<br>Small states feared being outvoted</div>
+          <span class="tag"><i>1</i>Source</span>
+        </div>
+        <div class="field notes">
+          <div class="lab"><svg class="i"><use href="#i-notes"/></svg>Speaker notes</div>
+          <div class="val">Set up the fight before the fix. Big states wanted power to match their size; small states wanted an equal say.</div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Right: Ask Claude -->
+    <aside class="tile t-claude">
+      <div class="cl-head">
+        <span class="cl-blob"><svg class="i"><use href="#i-burst"/></svg></span>
+        <div><h2>Ask Claude</h2><p>Sees your slides</p></div>
+        <div class="cl-tools">
+          <span class="minibtn">Clear</span>
+          <span class="minibtn round" title="Close"><svg class="i"><use href="#i-x"/></svg></span>
+        </div>
+      </div>
+
+      <div class="thread">
+        <div class="msg you">put researched bullets on slide 2 about why they disagreed, and cite them</div>
+        <div class="msg claude w-94">Added 3 researched bullets to slide 2.</div>
+        <div class="receipt line"><svg class="i"><use href="#i-check-circle"/></svg>Updated bullets on slide 2.</div>
+        <div class="sources">
+          <div class="src-head"><svg class="i"><use href="#i-link"/></svg>Sources (3)<svg class="i"><use href="#i-chev-up"/></svg></div>
+          <div class="src lit">
+            <span class="n">1</span>
+            <div>
+              <b>U.S. Senate — A Great Compromise</b>
+              <span class="dom">senate.gov<svg class="i"><use href="#i-open"/></svg></span><br>
+              <span class="backs"><svg class="i"><use href="#i-check"/></svg>Backs up slide 2 bullets</span>
+              <span class="quote">“Small states feared being outvoted”</span>
+            </div>
+          </div>
+          <div class="src">
+            <span class="n">2</span>
+            <div>
+              <b>National Archives — The Virginia Plan (1787)</b>
+              <span class="dom">archives.gov<svg class="i"><use href="#i-open"/></svg></span>
+            </div>
+          </div>
+          <div class="src">
+            <span class="n">3</span>
+            <div>
+              <b>Library of Congress — The New Jersey Plan</b>
+              <span class="dom">loc.gov<svg class="i"><use href="#i-open"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <span class="ph">Ask about this assignment…</span>
+        <span class="send" title="Send"><svg class="i"><use href="#i-arrow-up"/></svg></span>
+      </div>
+    </aside>
+
+  </main>
+</div>
+</body>
+</html>

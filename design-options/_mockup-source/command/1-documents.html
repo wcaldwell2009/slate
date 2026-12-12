@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slate — Documents</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25 13.5 13.5"/></symbol>
+  <symbol id="plug" viewBox="0 0 16 16"><path d="M6 2v3M10 2v3M4.5 5h7v2.25a3.5 3.5 0 0 1-7 0zM8 10.75V14"/></symbol>
+  <symbol id="shield" viewBox="0 0 16 16"><path d="M8 1.75 13 3.5v4.1c0 3.1-2.1 5.4-5 6.65-2.9-1.25-5-3.55-5-6.65V3.5z"/></symbol>
+  <symbol id="plus" viewBox="0 0 16 16"><path d="M8 3.25v9.5M3.25 8h9.5"/></symbol>
+  <symbol id="check" viewBox="0 0 16 16"><path d="M3.25 8.5 6.5 11.75l6.25-7.25"/></symbol>
+  <symbol id="st-progress" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 3.6a3.4 3.4 0 0 1 0 6.8z" fill="currentColor"/></symbol>
+  <symbol id="st-todo" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="st-done" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="currentColor"/><path d="M4.3 7.2 6.2 9.1l3.6-4" fill="none" stroke="#0C0C0D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="1-documents.html">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#EDEDEF" d="M2 0h12a2 2 0 0 1 2 2v2.5H6v2h10V14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5h10v-2H0V2a2 2 0 0 1 2-2z"/></svg>
+    <span>slate</span>
+  </a>
+  <nav class="tools">
+    <a class="tool is-active" href="1-documents.html">Documents <kbd>1</kbd></a>
+    <a class="tool" href="3-slideshow.html">Slideshows <kbd>2</kbd></a>
+    <a class="tool" href="4-copilot.html">Copilot <kbd>3</kbd></a>
+    <a class="tool" href="#">Watermarks <kbd>4</kbd></a>
+  </nav>
+  <div class="cmd">
+    <div class="cmd-field">
+      <svg class="i i-14"><use href="#search"/></svg>
+      <span>Search or run a command…</span>
+      <kbd>⌘K</kbd>
+    </div>
+  </div>
+  <div class="util">
+    <span class="sync"><i></i>Canvas synced 2:05 PM</span>
+    <span class="vr"></span>
+    <a class="ubtn" href="#"><svg class="i i-14"><use href="#plug"/></svg>Canvas</a>
+    <a class="ubtn" href="#"><svg class="i i-14"><use href="#shield"/></svg>Admin</a>
+  </div>
+</header>
+
+<main class="docs">
+  <section class="list">
+    <div class="phead">
+      <h1>Documents</h1>
+      <span class="count">6</span>
+      <div class="filters">
+        <span class="filter is-on">All <span class="n">6</span></span>
+        <span class="filter"><svg class="st st-progress"><use href="#st-progress"/></svg>In progress <span class="n">4</span></span>
+        <span class="filter"><svg class="st st-todo"><use href="#st-todo"/></svg>Not started <span class="n">1</span></span>
+        <span class="filter"><svg class="st st-done"><use href="#st-done"/></svg>Handed in <span class="n">1</span></span>
+      </div>
+      <span class="today">Wednesday, December 9</span>
+      <span class="vr"></span>
+      <a class="btn btn-primary" href="2-writing.html"><svg class="i i-14"><use href="#plus"/></svg>New document <kbd>N</kbd></a>
+    </div>
+
+    <div class="thead">
+      <span></span><span>Title</span><span>Class</span><span>Assignment</span><span>Due</span><span>Size</span><span>Edited</span><span>Status</span>
+    </div>
+
+    <div class="group">This week <span class="n">1</span><span class="range">Dec 7 – 13</span></div>
+    <a class="row is-focus" href="2-writing.html">
+      <svg class="st st-progress"><use href="#st-progress"/></svg>
+      <span class="t">The American Dream, Revisited</span>
+      <span class="c">English IV</span>
+      <span class="c">Gatsby Argument Essay</span>
+      <span class="m due">Fri, Dec 11 · 11:59 PM</span>
+      <span class="m">612 words · 2.1 pages</span>
+      <span class="m">2 hours ago</span>
+      <span class="s">In progress</span>
+    </a>
+
+    <div class="group">Next week <span class="n">3</span><span class="range">Dec 14 – 20</span></div>
+    <a class="row" href="#">
+      <svg class="st st-progress"><use href="#st-progress"/></svg>
+      <span class="t">Lab 3.2.2 Write-up</span>
+      <span class="c">AP Cybersecurity</span>
+      <span class="c">Baseline Network Traffic</span>
+      <span class="m due">Mon, Dec 14 · 8:00 AM</span>
+      <span class="m">348 words · 1.2 pages</span>
+      <span class="m">Yesterday</span>
+      <span class="s">In progress</span>
+    </a>
+    <a class="row" href="#">
+      <svg class="st st-done"><use href="#st-done"/></svg>
+      <span class="t">Secular Ethics Reflection</span>
+      <span class="c">Bible 12</span>
+      <span class="c">Ethics Reflection Paper</span>
+      <span class="m due">Wed, Dec 16 · 11:59 PM</span>
+      <span class="m">905 words · 3.0 pages</span>
+      <span class="m">Dec 7</span>
+      <span class="s">Handed in</span>
+    </a>
+    <a class="row" href="#">
+      <svg class="st st-progress"><use href="#st-progress"/></svg>
+      <span class="t">Unit 4 Project Explanation</span>
+      <span class="c">AP Pre-Calculus</span>
+      <span class="c">Unit 4 Project: Modeling</span>
+      <span class="m due">Fri, Dec 18 · 3:00 PM</span>
+      <span class="m">120 words · 0.4 pages</span>
+      <span class="m">Dec 5</span>
+      <span class="s">In progress</span>
+    </a>
+
+    <div class="group">Later <span class="n">1</span><span class="range">after Dec 20</span></div>
+    <a class="row" href="#">
+      <svg class="st st-todo"><use href="#st-todo"/></svg>
+      <span class="t">Federalist No. 10 Response</span>
+      <span class="c">U.S. Government</span>
+      <span class="c">Federalist Papers Response</span>
+      <span class="m due">Tue, Jan 5 · 11:59 PM</span>
+      <span class="m none">Not started</span>
+      <span class="m">Dec 4</span>
+      <span class="s">Not started</span>
+    </a>
+
+    <div class="group">No due date <span class="n">1</span></div>
+    <a class="row" href="#">
+      <svg class="st st-progress"><use href="#st-progress"/></svg>
+      <span class="t">College Essay, Draft 3</span>
+      <span class="c none">No class</span>
+      <span class="c none">Not linked</span>
+      <span class="m none">No due date</span>
+      <span class="m">648 words · 2.2 pages</span>
+      <span class="m">Dec 2</span>
+      <span class="s">In progress</span>
+    </a>
+  </section>
+
+  <section class="dock">
+    <div class="dock-head">
+      <span class="label">Preview</span>
+      <svg class="st st-progress"><use href="#st-progress"/></svg>
+      <span class="name">The American Dream, Revisited</span>
+      <div class="right">
+        <a class="btn" href="2-writing.html">Open <kbd>↵</kbd></a>
+      </div>
+    </div>
+    <div class="dock-body">
+      <div class="dock-col">
+        <div class="label">Details</div>
+        <dl>
+          <div class="kv"><dt>Class</dt><dd>English IV</dd></div>
+          <div class="kv"><dt>Assignment</dt><dd>Gatsby Argument Essay</dd></div>
+          <div class="kv"><dt>Due</dt><dd><span class="mono">Fri, Dec 11 · 11:59 PM</span><span class="mono quiet">in 2 days</span></dd></div>
+          <div class="kv"><dt>Status</dt><dd><svg class="st st-progress"><use href="#st-progress"/></svg>In progress</dd></div>
+          <div class="kv"><dt>Size</dt><dd><span class="mono">612 words · 2.1 pages</span></dd></div>
+          <div class="kv"><dt>Edited</dt><dd><span class="mono">2 hours ago</span></dd></div>
+        </dl>
+      </div>
+      <div class="dock-col">
+        <div class="label">Instructions <span class="mono">from Canvas</span></div>
+        <ul class="checks">
+          <li><span class="box"></span><span>Argue whether the American Dream is still achievable today.</span></li>
+          <li><span class="box"></span><span>Use at least three quotes from <em>The Great Gatsby</em>.</span></li>
+          <li><span class="box"></span><span>MLA format, 2–3 pages, Times New Roman 12.</span></li>
+          <li><span class="box"></span><span>Submit as a Word file on Canvas.</span></li>
+        </ul>
+      </div>
+      <div class="dock-col">
+        <div class="label">Opening lines</div>
+        <div class="excerpt">
+          <p>The American Dream is still achievable, but it has quietly become a race with staggered starting lines. In <em>The Great Gatsby</em>, F. Scott Fitzgerald shows a country that promises anyone can rise, and then shows how much of that rise depends on where a person began. Nearly a century later, the promise sounds the same and the starting lines are even farther apart.</p>
+          <p class="clamp">Gatsby believes in “the green light, the orgastic future that year by year recedes before us.” He treats the dream as something effort alone can reach. Yet every door he opens was first unlocked by money, and the people born behind those doors, like Tom and Daisy, never have to run at all.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="status">
+  <div><b>6</b> documents<span class="sep">·</span><b>4</b> in progress<span class="sep">·</span><b>1</b> not started<span class="sep">·</span><b>1</b> handed in</div>
+  <div class="keys">
+    <span><kbd>N</kbd> new</span>
+    <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+    <span><kbd>↵</kbd> open</span>
+    <span><kbd>⌘K</kbd> commands</span>
+  </div>
+</footer>
+
+</body>
+</html>

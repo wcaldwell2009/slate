@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slate — Copilot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25 13.5 13.5"/></symbol>
+  <symbol id="plug" viewBox="0 0 16 16"><path d="M6 2v3M10 2v3M4.5 5h7v2.25a3.5 3.5 0 0 1-7 0zM8 10.75V14"/></symbol>
+  <symbol id="shield" viewBox="0 0 16 16"><path d="M8 1.75 13 3.5v4.1c0 3.1-2.1 5.4-5 6.65-2.9-1.25-5-3.55-5-6.65V3.5z"/></symbol>
+  <symbol id="plus" viewBox="0 0 16 16"><path d="M8 3.25v9.5M3.25 8h9.5"/></symbol>
+  <symbol id="check" viewBox="0 0 16 16"><path d="M3.25 8.5 6.5 11.75l6.25-7.25"/></symbol>
+  <symbol id="arrow-left" viewBox="0 0 16 16"><path d="M13 8H3.25M7 4 3 8l4 4"/></symbol>
+  <symbol id="arrow-right" viewBox="0 0 16 16"><path d="M3 8h9.75M9 4l4 4-4 4"/></symbol>
+  <symbol id="arrow-up" viewBox="0 0 16 16"><path d="M8 13V3.25M4 7l4-4 4 4"/></symbol>
+  <symbol id="reload" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.67M13 2.75v2.5h-2.5"/></symbol>
+  <symbol id="chev" viewBox="0 0 16 16"><path d="M4.25 6.25 8 10l3.75-3.75"/></symbol>
+  <symbol id="chat" viewBox="0 0 16 16"><path d="M2.5 3h11v7.75H7.25L4.25 13.25v-2.5H2.5z"/></symbol>
+  <symbol id="globe" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M2.25 8h11.5M8 2.25c1.9 1.6 1.9 9.9 0 11.5M8 2.25c-1.9 1.6-1.9 9.9 0 11.5"/></symbol>
+  <symbol id="lock" viewBox="0 0 16 16"><rect x="3.75" y="7" width="8.5" height="6.25" rx="1"/><path d="M5.75 7V5.25a2.25 2.25 0 0 1 4.5 0V7"/></symbol>
+  <symbol id="clip" viewBox="0 0 16 16"><path d="M13 7.6 8.3 12.3a3.05 3.05 0 0 1-4.3-4.3l5-5a2.03 2.03 0 0 1 2.9 2.85l-5 5a1 1 0 0 1-1.45-1.4L9.9 5.05"/></symbol>
+  <symbol id="file" viewBox="0 0 16 16"><path d="M4 1.75h5.25L12.5 5v9.25H4zM9 1.75V5.25h3.5M6.25 8.5h4M6.25 11h4"/></symbol>
+  <symbol id="eye" viewBox="0 0 16 16"><path d="M1.75 8S4 3.75 8 3.75 14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8z"/><circle cx="8" cy="8" r="1.75"/></symbol>
+  <symbol id="external" viewBox="0 0 16 16"><path d="M9.25 2.75h4v4M13.25 2.75 7.5 8.5M11.5 9.75v3.5h-8.75V4.5h3.5"/></symbol>
+  <symbol id="k-cmd" viewBox="0 0 12 12"><path d="M7.5 3v6a1.5 1.5 0 1 0 1.5-1.5H3a1.5 1.5 0 1 0 1.5 1.5V3a1.5 1.5 0 1 0-1.5 1.5h6a1.5 1.5 0 1 0-1.5-1.5"/></symbol>
+  <symbol id="k-return" viewBox="0 0 12 12"><path d="M9.75 2.75V6.5H3M5 4.25 2.75 6.5 5 8.75"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="1-documents.html">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#EDEDEF" d="M2 0h12a2 2 0 0 1 2 2v2.5H6v2h10V14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5h10v-2H0V2a2 2 0 0 1 2-2z"/></svg>
+    <span>slate</span>
+  </a>
+  <nav class="tools">
+    <a class="tool" href="1-documents.html">Documents <kbd>1</kbd></a>
+    <a class="tool" href="3-slideshow.html">Slideshows <kbd>2</kbd></a>
+    <a class="tool is-active" href="4-copilot.html">Copilot <kbd>3</kbd></a>
+    <a class="tool" href="#">Watermarks <kbd>4</kbd></a>
+  </nav>
+  <div class="cmd">
+    <div class="cmd-field">
+      <svg class="i i-14"><use href="#search"/></svg>
+      <span>Search or run a command…</span>
+      <kbd><svg class="k"><use href="#k-cmd"/></svg>K</kbd>
+    </div>
+  </div>
+  <div class="util">
+    <span class="sync"><i></i>Canvas synced 2:05 PM</span>
+    <span class="vr"></span>
+    <a class="ubtn" href="#"><svg class="i i-14"><use href="#plug"/></svg>Canvas</a>
+    <a class="ubtn" href="#"><svg class="i i-14"><use href="#shield"/></svg>Admin</a>
+  </div>
+</header>
+
+<main class="work work-copilot">
+
+  <!-- left: saved chats -->
+  <aside class="pane pane-l">
+    <div class="pane-head">
+      <h2>Chats</h2><span class="n">3</span>
+      <div class="right"><a class="btn btn-sm" href="#"><svg class="i i-14"><use href="#plus"/></svg>New chat <kbd>N</kbd></a></div>
+    </div>
+    <ul class="chats">
+      <li class="chat is-on"><svg class="i i-14"><use href="#chat"/></svg>Scholarship application</li>
+      <li class="chat"><svg class="i i-14"><use href="#chat"/></svg>Find the Secrets lab</li>
+      <li class="chat"><svg class="i i-14"><use href="#chat"/></svg>Common App activities list</li>
+    </ul>
+    <div class="pane-foot"><i></i>Opera connected</div>
+  </aside>
+
+  <!-- centre: the conversation -->
+  <section class="pane convo">
+    <div class="pane-head">
+      <h2>Scholarship application</h2>
+      <div class="right">
+        <div class="seg"><span class="is-on">Chat</span><span>Tab</span><span>Documents</span></div>
+        <span class="vr"></span>
+        <span class="label">Model</span>
+        <span class="sel">Sonnet<svg class="i i-12"><use href="#chev"/></svg></span>
+      </div>
+    </div>
+
+    <div class="thread">
+      <div class="msg msg-you">
+        <span class="who">you</span>
+        <div class="say">
+          fill in this scholarship form with my info from the resume I attached
+          <div><span class="chip"><svg class="i i-14"><use href="#clip"/></svg>Will Caldwell Resume.pdf</span></div>
+        </div>
+      </div>
+
+      <ul class="steps">
+        <li><svg class="i i-14"><use href="#check"/></svg><span class="tn">Read</span><span class="td">Will Caldwell Resume.pdf</span><span class="ts">done</span></li>
+        <li><svg class="i i-14"><use href="#check"/></svg><span class="tn">read_page</span><span class="td"></span><span class="ts">done</span></li>
+        <li><svg class="i i-14"><use href="#check"/></svg><span class="tn">fill_many</span><span class="td">9 fields</span><span class="ts">done</span></li>
+        <li><svg class="i i-14"><use href="#check"/></svg><span class="tn">screenshot</span><span class="td"></span><span class="ts">done</span></li>
+      </ul>
+
+      <div class="msg msg-claude">
+        <span class="who">claude</span>
+        <div class="say">Filled 9 fields from your resume: name, school, GPA, graduation year, activities and the two short answers. I left <strong>Submit</strong> for you. The essay box still needs your own words.</div>
+      </div>
+
+      <div class="msg msg-you">
+        <span class="who">you</span>
+        <div class="say">save a list of what you filled in</div>
+      </div>
+
+      <ul class="steps">
+        <li><svg class="i i-14"><use href="#check"/></svg><span class="tn">save_document</span><span class="td"></span><span class="ts">done</span></li>
+      </ul>
+
+      <div class="msg msg-claude">
+        <span class="who">claude</span>
+        <div class="say">
+          Saved.
+          <div class="filecard">
+            <svg class="i"><use href="#file"/></svg>
+            <span class="fn">Scholarship form - what I filled in.md</span>
+            <div class="right">
+              <a class="btn btn-sm" href="#"><svg class="i i-14"><use href="#eye"/></svg>Preview</a>
+              <a class="btn btn-sm" href="#"><svg class="i i-14"><use href="#external"/></svg>Open</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer composer-wide">
+      <div class="composer-box">
+        <div class="ph">Message Copilot…</div>
+        <div class="composer-row">
+          <a class="ibtn" href="#" title="Attach a file"><svg class="i"><use href="#clip"/></svg></a>
+          <span class="hint"><kbd><svg class="k"><use href="#k-return"/></svg></kbd> send</span>
+          <a class="send" href="#" title="Send"><svg class="i i-14"><use href="#arrow-up"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- right: live view of the pinned tab -->
+  <aside class="pane pane-r live">
+    <div class="pane-head">
+      <span class="label">Working on</span>
+      <span class="sel sel-tab"><svg class="i i-14"><use href="#globe"/></svg><span>Eagle Scholars Application <span class="u">— apply.eaglescholars.org</span></span><svg class="i i-12"><use href="#chev"/></svg></span>
+    </div>
+
+    <div class="live-body">
+      <div class="browser">
+        <div class="browser-bar">
+          <span class="ibtn"><svg class="i i-14"><use href="#arrow-left"/></svg></span>
+          <span class="ibtn"><svg class="i i-14"><use href="#arrow-right"/></svg></span>
+          <span class="ibtn"><svg class="i i-14"><use href="#reload"/></svg></span>
+          <span class="addr"><svg class="i i-12"><use href="#lock"/></svg>apply.eaglescholars.org</span>
+        </div>
+
+        <div class="web">
+          <div class="web-top">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 17 4v6c0 4.2-3 7-7 8.5C6 17 3 14.2 3 10V4z" fill="#1B365D"/><path d="M6.25 9.25 10 6l3.75 3.25M6.25 13 10 9.75 13.75 13" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Eagle Scholars
+            <span>Help</span>
+          </div>
+          <div class="web-main">
+            <h4>Eagle Scholars Application</h4>
+            <p>Applicant information</p>
+            <div class="web-form">
+              <div class="wide"><label>Full name</label><div class="in">William Caldwell</div></div>
+              <div class="wide"><label>School</label><div class="in">Lakeview High School</div></div>
+              <div><label>GPA</label><div class="in">4.0</div></div>
+              <div><label>Graduation year</label><div class="in">2027</div></div>
+              <div class="wide"><label>Activities</label><div class="in">Varsity soccer, Yearbook editor, Cyber club</div></div>
+            </div>
+            <span class="web-submit">Submit application</span>
+          </div>
+          <div class="web-foot">Eagle Scholars Foundation</div>
+          <svg class="web-cursor" style="left:214px;bottom:62px" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 2.5 14 8.4l-4.6 1.3-1.7 4.5z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="live-cap"><i></i><b>Live view</b> of this tab — click or type in it to take over.</div>
+    </div>
+  </aside>
+
+</main>
+
+<footer class="status">
+  <div><b>Scholarship application</b><span class="sep">·</span><b>9</b> fields filled<span class="sep">·</span><b>1</b> file saved</div>
+  <div class="keys">
+    <span><kbd>N</kbd> new chat</span>
+    <span><kbd><svg class="k"><use href="#k-cmd"/></svg>U</kbd> attach</span>
+    <span><kbd><svg class="k"><use href="#k-return"/></svg></kbd> send</span>
+    <span><kbd><svg class="k"><use href="#k-cmd"/></svg>K</kbd> commands</span>
+  </div>
+</footer>
+
+</body>
+</html>

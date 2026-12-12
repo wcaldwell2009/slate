@@ -1,481 +1,1016 @@
-/* Slate's palette (see the School Tracker's branding): darkest bg, card
-   surface, sage accent. Rebranded to sit inside Slate's Copilot tab. */
+/* ==========================================================================
+   Browser Copilot — the Aurora design (matches Slate's, round 78)
+
+   Night sky with soft light behind everything, translucent glass panels,
+   Instrument Serif for titles and Inter for the interface. Anything that is
+   the user's actual work — a web page in the live view, a document — is shown
+   bright, lit against the dark.
+
+   NO COLOURS LIVE IN THIS FILE. Every colour is a var(--token) from
+   themes.css, which is GENERATED from Slate's tools/themes/schemes.js (do not
+   edit it here). <html data-scheme data-mode> picks the scheme, data-glow
+   turns the sky's light up or down, and data-framed="1" means Slate is
+   framing the page and already paints the sky behind it. The only literal
+   colours: white paper (the document preview), and black/white in shadows
+   and inset highlights, which are the same in every scheme.
+
+   Every id app.js reads (and every class it sets) is kept; this file only
+   decides how they look. The live view's <img> is also the click map —
+   app.js maps a click through its box — so it never gets padding or a
+   border, only shadows.
+   ========================================================================== */
+
 :root {
-  --bg: #14181D;
-  --panel: #1F252C;
-  --panel-2: #262d35;
-  --border: rgba(255, 255, 255, 0.09);
-  --text: #E8E6E1;
-  --muted: #6B7078;
-  --accent: #8CA891;
-  --accent-soft: rgba(140, 168, 145, 0.14);
-  --good: #8CA891;
-  --bad: #c98a7d;
+  --paper: #FFFFFF;
+  --paper-ink: #17151F;
+
+  --serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --grad: linear-gradient(100deg, var(--g1) 0%, var(--g2) 38%, var(--g3) 62%, var(--g4) 112%);
+  --glass: linear-gradient(180deg, var(--surf), var(--surf-b));
+
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 11px;
+  --pad: 14px;
+  --side-w: 252px;
+  --col: 800px;            /* the reading column: messages and the composer */
+
+  /* Icons drawn by CSS (on text app.js sets, which cannot hold an <svg>).
+     Masks: only their shape is used, the colour comes from the element. */
+  --m-spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5c.8 5.6 3.1 7.9 8.7 8.7-5.6.8-7.9 3.1-8.7 8.7-.8-5.6-3.1-7.9-8.7-8.7 5.6-.8 7.9-3.1 8.7-8.7z'/%3E%3C/svg%3E");
+  --m-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  --m-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7M8.5 7H17v8.5'/%3E%3C/svg%3E");
+  --m-power: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v8'/%3E%3Cpath d='M7.1 6.6a7.5 7.5 0 1 0 9.8 0'/%3E%3C/svg%3E");
+  --m-doc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3Cpath d='M9 13h6M9 16.5h4'/%3E%3C/svg%3E");
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-html, body {
-  margin: 0;
-  height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-
-body { display: flex; flex-direction: column; }
-
-/* ---------- header ---------- */
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px 16px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-  flex-wrap: wrap;
-}
-
-.brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 16px; letter-spacing: 0.3px; white-space: nowrap; }
-.logo-mark { width: 22px; height: 22px; flex: none; }
-
-.controls { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; min-width: 0; }
-.tab-label { color: var(--muted); font-size: 13px; }
-
-/* Chat | Tab switcher: chat feed or a live, clickable view of the page. */
-.view-toggle { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex: none; }
-.view-toggle button { border: none; border-radius: 0; background: transparent; color: var(--muted); padding: 7px 14px; font-size: 13px; }
-.view-toggle button:hover { color: var(--text); border-color: transparent; }
-.view-toggle button.active { background: var(--accent-soft); color: var(--text); }
-
-#tabSelect {
-  max-width: 420px;
-  min-width: 140px;
-  flex: 0 1 auto;
-  background: var(--panel-2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 7px 10px;
-  font-size: 13px;
-  text-overflow: ellipsis;
-}
-
-button {
-  font: inherit;
-  cursor: pointer;
-  border: 1px solid var(--border);
-  background: var(--panel-2);
-  color: var(--text);
-  border-radius: 8px;
-  padding: 7px 12px;
-}
-button:hover { border-color: var(--accent); }
-button:disabled { opacity: 0.45; cursor: default; }
-button:disabled:hover { border-color: var(--border); }
-
-.icon-btn { padding: 7px 10px; font-size: 14px; }
-.ghost-btn { background: transparent; color: var(--muted); }
-.ghost-btn:hover { color: var(--text); }
-.ghost-btn.small { padding: 3px 10px; font-size: 12px; border-radius: 6px; }
-.accent-btn { background: var(--accent); border-color: var(--accent); color: #14181D; font-weight: 600; }
-.accent-btn:hover { background: #9cb8a1; border-color: #9cb8a1; filter: none; }
-
-.status-dot {
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-  flex: none;
-}
-.status-dot.on { background: var(--good); box-shadow: 0 0 6px var(--good); }
-.status-dot.off { background: var(--bad); }
-
-/* ---------- layout: sidebar + chat column ---------- */
-#layout { flex: 1; display: flex; min-height: 0; }
-
-#sidebar {
-  width: 215px;
-  flex: none;
-  background: var(--panel);
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-}
-#newChatBtn { width: 100%; }
-#chatList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-
-.chat-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
-  user-select: none;
-}
-.chat-item:hover { color: var(--text); }
-.chat-item.active { background: var(--panel-2); color: var(--text); border-color: var(--border); }
-.chat-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chat-item .tabname {
-  display: block;
-  font-size: 11px;
-  color: var(--muted);
+html, body { height: 100%; margin: 0; }
+body {
   overflow: hidden;
-  text-overflow: ellipsis;
-}
-.chat-item input.rename {
-  flex: 1;
-  min-width: 0;
-  font: inherit;
-  font-size: 13px;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  border-radius: 5px;
-  padding: 2px 6px;
-  outline: none;
-}
-
-.chat-item .x {
-  opacity: 0;
-  border: none;
-  background: none;
-  color: var(--muted);
-  padding: 0 2px;
+  font-family: var(--sans);
   font-size: 14px;
-  line-height: 1;
-}
-.chat-item:hover .x { opacity: 1; }
-.chat-item .x:hover { color: var(--bad); }
-.chat-item .spinner { width: 11px; height: 11px; }
-
-#chatCol { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-
-/* ---------- chat ---------- */
-main { flex: 1; position: relative; overflow: hidden; }
-
-/* ---------- live tab view ---------- */
-/* Sits over the chat panes; the composer keeps working underneath. The sage
-   ring while focused means your keys are going into the page. */
-#tabView {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  background: var(--bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  outline: none;
-  overflow: hidden;
-  padding: 10px;
-}
-#tabView img {
-  max-width: 100%;
-  max-height: 100%;
-  background: #fff;
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px var(--border);
-  user-select: none;
-  -webkit-user-drag: none;
-}
-#tabView:focus img { box-shadow: 0 0 0 2px var(--accent); }
-.tab-hint { color: var(--muted); font-size: 14px; padding: 0 24px; text-align: center; }
-.new-tab-btn {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 6;
-  background: var(--panel);
-  color: var(--muted);
-  font-size: 13px;
-}
-.new-tab-btn:hover { color: var(--text); border-color: var(--accent); }
-
-/* ---------- documents ---------- */
-#docsView {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  background: var(--bg);
-  display: flex;
-  gap: 14px;
-  padding: 16px;
-  overflow: hidden;
-}
-#docsList {
-  flex: 0 0 320px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.doc-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: "name open" "meta open";
-  align-items: center;
-  column-gap: 10px;
-  padding: 11px 14px;
-  border-radius: 10px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  cursor: pointer;
-}
-.doc-row:hover { border-color: var(--accent); }
-.doc-row.active { background: var(--accent-soft); border-color: rgba(140, 168, 145, 0.45); }
-.doc-name { grid-area: name; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.doc-meta { grid-area: meta; color: var(--muted); font-size: 12px; }
-.doc-row .ghost-btn { grid-area: open; }
-.docs-empty { color: var(--muted); font-size: 14px; padding: 10px 4px; line-height: 1.6; }
-#docPreview {
-  flex: 1;
-  margin: 0;
-  overflow: auto;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px 18px;
-  font: 13px/1.6 ui-monospace, "SF Mono", Menlo, monospace;
-  white-space: pre-wrap;
-  word-break: break-word;
+  line-height: 1.45;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%) fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-#docFrame {
-  flex: 1;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #fff;
-  min-height: 0;
+/* The aurora: very large, very soft lights on their own layer, so the Glow
+   setting can turn them down without touching anything else. */
+body::after {
+  content: "";
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(760px 520px at 22% -12%, var(--glow-1), transparent 68%),
+    radial-gradient(680px 460px at 78% -8%, var(--glow-2), transparent 70%),
+    radial-gradient(820px 520px at 96% 108%, var(--glow-3), transparent 70%),
+    radial-gradient(700px 480px at 30% 118%, var(--glow-4), transparent 70%);
+  transition: opacity 240ms ease;
+}
+[data-glow="soft"] body::after { opacity: .45; }
+[data-glow="off"] body::after { opacity: 0; }
+
+/* A breath of film grain so the big soft glows never band. */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  opacity: .06;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-mode="light"] body::before { opacity: .035; mix-blend-mode: multiply; }
+[data-glow="off"] body::before { opacity: 0; }
+
+/* Inside Slate: Slate paints the sky behind the frame, so this page is
+   see-through and brings no sky of its own. */
+[data-framed="1"], [data-framed="1"] body { background: transparent; }
+[data-framed="1"] body::before, [data-framed="1"] body::after { display: none; }
+
+::selection { background: var(--sel); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+/* An icon inside a button is never the click target — app.js compares
+   e.target with the button itself (the chat list's close control). */
+button svg { pointer-events: none; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.spacer { flex: 1; }
+
+/* icons: one stroke weight everywhere */
+.ic {
+  width: 18px; height: 18px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+  vertical-align: middle;
 }
 
-/* A finished file, handed back in the chat. */
-.file-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid rgba(140, 168, 145, 0.45);
-  background: var(--accent-soft);
-  border-radius: 10px;
-  max-width: 100%;
-}
-.file-card svg { flex: none; color: var(--accent); }
-.file-card .file-name { flex: 1; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* ---------- attachments + model picker ---------- */
-#attachBtn {
-  flex: none;
-  padding: 11px 12px;
-  border-radius: 12px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-}
-#attachBtn:hover { color: var(--text); }
-#attachRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  max-width: 780px;
-  margin: 0 auto 8px;
-}
-.attach-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 6px 4px 12px;
-  border-radius: 999px;
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 12.5px;
-}
-.attach-chip .x {
-  border: none;
-  background: none;
-  color: var(--muted);
-  padding: 0 4px;
-  font-size: 12px;
-  line-height: 1;
-}
-.attach-chip .x:hover { color: var(--bad); }
-#modelSelect {
-  background: var(--panel-2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 7px 8px;
-  font-size: 13px;
-}
-
-.chat-pane {
-  position: absolute;
-  inset: 0;
-  overflow-y: auto;
-  padding: 20px 0 12px;
-}
-
-.welcome {
-  max-width: 640px;
-  margin: 8vh auto 0;
-  padding: 0 24px;
-  color: var(--muted);
-  text-align: center;
-}
-.welcome h2 { color: var(--text); font-weight: 600; }
-.welcome ul { text-align: left; display: inline-block; margin: 8px 0; }
-.welcome li { margin: 6px 0; }
-.welcome .fine { font-size: 13px; opacity: 0.8; }
-
-.row { max-width: 780px; margin: 0 auto; padding: 0 20px; }
-
-.msg {
-  margin: 10px 0;
-  padding: 10px 14px;
-  border-radius: 14px;
-  white-space: pre-wrap;
-  word-wrap: break-word;
-  width: fit-content;
-  max-width: 85%;
-}
-.msg.user {
-  background: var(--accent-soft);
-  border: 1px solid rgba(140, 168, 145, 0.35);
-  margin-left: auto;
-  border-bottom-right-radius: 4px;
-}
-.msg.claude {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-bottom-left-radius: 4px;
-}
-.msg.claude.streaming::after {
-  content: "▍";
-  color: var(--accent);
-  animation: blink 1s steps(1) infinite;
-}
-@keyframes blink { 50% { opacity: 0; } }
-
-.msg code {
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 0 5px;
-  font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
-}
-
-.msg.system {
-  color: var(--muted);
-  background: none;
-  border: none;
-  font-size: 13px;
-  text-align: center;
-  margin-left: auto;
-  margin-right: auto;
-}
-.msg.error { color: var(--bad); }
-
-/* tool chips */
-.tool-chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
-  max-width: 85%;
-  margin: 4px 0;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--panel-2);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 13px;
-}
-.tool-chip .detail {
-  font: 12px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 340px;
-}
-.tool-chip .state { flex: none; }
-.tool-chip.ok .state { color: var(--good); }
-.tool-chip.fail .state { color: var(--bad); }
-
-/* ---------- footer ---------- */
-footer {
-  border-top: 1px solid var(--border);
-  background: var(--panel);
-  padding: 10px 16px 12px;
-}
-
-#busyLine {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 780px;
-  margin: 0 auto 8px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
+/* a ring spinner: a chat that is busy, a step that is running */
 .spinner {
+  display: inline-block; flex: none;
   width: 13px; height: 13px;
-  border: 2px solid var(--border);
+  border: 2px solid var(--line-2);
   border-top-color: var(--accent);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  flex: none;
+  animation: spin .8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.composer {
-  display: flex;
-  gap: 10px;
-  max-width: 780px;
-  margin: 0 auto;
-  align-items: flex-end;
+/* ==========================================================================
+   Frame: the chats on the left, the working column on the right
+   ========================================================================== */
+
+.layout {
+  position: relative; z-index: 1;
+  height: 100%;
+  padding: var(--pad);
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--pad);
+}
+/* Slate already leaves its own margin round the frame */
+[data-framed="1"] .layout { padding: 0; }
+
+/* ---- the chats ---- */
+#sidebar {
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 16px 12px 12px;
+  border-radius: var(--r-lg);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--hi), 0 30px 70px -40px var(--shadow-2);
 }
 
-#input {
-  flex: 1;
-  resize: none;
-  background: var(--panel-2);
-  color: var(--text);
-  border: 1px solid var(--border);
+.side-head { flex: none; display: flex; align-items: center; gap: 11px; padding: 0 4px; }
+.brand-mark { width: 36px; height: 36px; flex: none; display: block; filter: drop-shadow(0 6px 14px var(--shine-1)); }
+.brand-glyph { stroke: var(--on-grad); }
+.side-title { min-width: 0; display: flex; flex-direction: column; }
+.side-name { font-family: var(--serif); font-size: 27px; line-height: 1; letter-spacing: -.005em; color: var(--ink); }
+.side-sub { margin-top: 3px; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.side-new {
+  flex: none;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; height: 40px; margin-top: 16px;
   border-radius: 12px;
-  padding: 11px 14px;
-  font: inherit;
-  max-height: 160px;
+  border: 1px solid var(--line-2);
+  background: var(--surf-2);
+  box-shadow: inset 0 1px 0 var(--hi);
+  color: var(--ink);
+  font-size: 13.5px; font-weight: 600;
+}
+.side-new .ic { width: 16px; height: 16px; color: var(--accent-ink); stroke-width: 2; }
+.side-new:hover { background: var(--surf-3); border-color: var(--line-3); }
+
+.side-label {
+  flex: none;
+  margin: 18px 8px 8px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+#chatList {
+  flex: 1; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column; gap: 3px;
+  margin: 0 -4px; padding: 2px 4px 4px;
+}
+
+.chat-item {
+  flex: none;
+  display: flex; align-items: center; gap: 8px;
+  min-height: 38px; padding: 0 5px 0 12px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  color: var(--ink-2);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background 120ms ease, color 120ms ease;
+}
+.chat-item:hover { background: var(--surf-3); color: var(--ink); }
+/* the open chat is lit by the gradient, like the tool in Slate's rail */
+.chat-item.active {
+  color: var(--ink); font-weight: 600;
+  background: linear-gradient(180deg, var(--raise-2), var(--raise)) padding-box, var(--grad) border-box;
+  box-shadow: 0 8px 22px -12px var(--shine-1);
+}
+.chat-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-item .spinner { width: 12px; height: 12px; }
+.chat-item input.rename {
+  flex: 1; min-width: 0;
+  height: 28px; padding: 0 8px; margin-left: -6px;
+  border-radius: 8px;
+  border: 1px solid var(--ring);
+  background: var(--inset);
+  color: var(--ink);
+  font-size: 13px; font-weight: 500;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* Closing a chat DELETES its transcript, so this is a destructive control:
+   out of the way until you point at the chat, red when you point at it. */
+.chat-item .x {
+  flex: none;
+  width: 26px; height: 26px; padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid transparent; border-radius: 8px;
+  background: none;
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.chat-item .x .ic { width: 13px; height: 13px; stroke-width: 2; }
+.chat-item:hover .x, .chat-item .x:focus-visible { opacity: 1; }
+.chat-item .x:hover {
+  color: var(--danger-ink);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 32%, transparent);
+}
+
+/* ---- the working column ---- */
+#chatCol { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* framed, keep clear of the rounded corners Slate clips the frame with */
+[data-framed="1"] #chatCol { padding: 4px 6px 0 0; }
+
+.topbar {
+  position: relative; z-index: 3;
+  flex: none;
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 8px; row-gap: 8px;
+  min-height: 40px; padding: 0 2px;
+}
+.kicker {
+  padding: 0 4px 0 4px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* A real <select> drawn as a chip: the select IS the chip (so all of it
+   opens the menu) and the icons sit on top of it, click-through. */
+.pick { position: relative; display: inline-flex; align-items: center; min-width: 0; }
+.pick select {
+  appearance: none; -webkit-appearance: none;
+  min-width: 0; max-width: 100%;
+  height: 32px; padding: 0 30px 0 33px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--surf-2);
+  box-shadow: inset 0 1px 0 var(--hi);
+  color: var(--ink);
+  font-size: 13px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  cursor: pointer;
   outline: none;
 }
-#input:focus { border-color: var(--accent); }
+.pick select:hover { background: var(--surf-3); }
+.pick select:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.pick .pick-ico { position: absolute; left: 11px; width: 15px; height: 15px; color: var(--accent-ink); pointer-events: none; }
+.pick .chev { position: absolute; right: 10px; width: 14px; height: 14px; color: var(--ink-3); pointer-events: none; }
+select option { background: var(--raise-2); color: var(--ink); }
 
-#sendBtn {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #14181D;
-  border-radius: 12px;
-  padding: 11px 16px;
-  font-size: 15px;
+.tab-pick { flex: 0 1 auto; }
+#tabSelect { width: 340px; }
+
+.icon-btn {
   flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 32px; height: 32px; padding: 0;
+  display: inline-grid; place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surf-2);
+  color: var(--ink-2);
 }
-#sendBtn:hover { background: #9cb8a1; border-color: #9cb8a1; }
-#sendBtn svg { display: block; }
+.icon-btn .ic { width: 15px; height: 15px; }
+.icon-btn:hover { color: var(--ink); background: var(--surf-3); border-color: var(--line-2); }
+
+/* The browser connection, as a pill. Its words are the title app.js keeps
+   current ("Opera connected" / "Opera not connected"). */
+.status-dot {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 26px; padding: 0 11px 0 9px;
+  border-radius: 999px;
+  font-size: 12px; font-weight: 500; line-height: 1;
+  white-space: nowrap;
+}
+.status-dot::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.status-dot::after { content: attr(title); }
+.status-dot.on {
+  color: var(--accent-2-ink);
+  background: color-mix(in srgb, var(--accent-2) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-2) 32%, transparent);
+}
+.status-dot.on::before { background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+.status-dot.off { color: var(--ink-2); background: var(--surf-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.status-dot.off::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+
+/* gradient buttons: the one action that matters right now */
+.accent-btn {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 32px; padding: 0 14px 0 11px;
+  border: 0; border-radius: 10px;
+  color: var(--on-grad);
+  background: var(--grad);
+  font-size: 13px; font-weight: 600;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .40),
+    inset 0 -1px 0 rgba(0, 0, 0, .18),
+    0 10px 26px -8px var(--shine-1),
+    0 0 38px -6px var(--shine-2);
+  transition: filter 120ms ease, transform 120ms ease;
+}
+.accent-btn::before {
+  content: ""; flex: none; width: 14px; height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--m-power) center / contain no-repeat; mask: var(--m-power) center / contain no-repeat;
+}
+.accent-btn:hover:not(:disabled) { filter: brightness(1.06) saturate(1.05); transform: translateY(-1px); }
+.accent-btn:disabled { opacity: .6; }
+
+/* Chat | Tab | Documents — kept to the right, even when a narrow window
+   wraps the bar onto two lines */
+.seg {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex; gap: 2px; padding: 3px;
+  border-radius: 12px;
+  background: var(--surf-2);
+  border: 1px solid var(--line);
+}
+.seg button {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 12px 0 10px;
+  border: 0; border-radius: 9px;
+  background: none;
+  color: var(--ink-2);
+  font-size: 12.5px; font-weight: 500;
+  white-space: nowrap;
+}
+.seg button .ic { width: 14px; height: 14px; }
+.seg button:hover { color: var(--ink); }
+.seg button.active {
+  color: var(--ink);
+  background: var(--surf-4);
+  box-shadow: inset 0 1px 0 var(--hi), 0 2px 8px -2px var(--shadow);
+}
+
+/* the three views share this space; the composer under it stays put */
+#chatArea { flex: 1; min-height: 0; position: relative; margin-top: 10px; }
+/* The Tab and Documents views sit over the chat with no background of their
+   own (inside Slate the sky shows through), so the chat steps out of sight
+   while one is up. visibility, not display, so it keeps its scroll place. */
+#chatArea:has(> #tabView:not([hidden])) > .chat-pane,
+#chatArea:has(> #docsView:not([hidden])) > .chat-pane { visibility: hidden; }
+
+/* ==========================================================================
+   The conversation
+   ========================================================================== */
+
+.chat-pane {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding: 8px 0 30px;
+  /* soft top and bottom edges as it scrolls */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--ink) 14px, var(--ink) calc(100% - 22px), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, var(--ink) 14px, var(--ink) calc(100% - 22px), transparent 100%);
+}
+
+.welcome {
+  position: relative;
+  max-width: 580px;
+  margin: 9vh auto 0;
+  padding: 76px 24px 0;
+  text-align: center;
+  color: var(--ink-2);
+}
+/* Claude's orb, large: a gradient circle with the four-pointed spark */
+.welcome::before {
+  content: "";
+  position: absolute; top: 0; left: 50%;
+  width: 54px; height: 54px; margin-left: -27px;
+  border-radius: 50%;
+  background: var(--grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 0 40px -4px var(--shine-1), 0 0 90px -10px var(--shine-2);
+}
+.welcome::after {
+  content: "";
+  position: absolute; top: 13px; left: 50%;
+  width: 28px; height: 28px; margin-left: -14px;
+  background: var(--on-grad);
+  -webkit-mask: var(--m-spark) center / contain no-repeat; mask: var(--m-spark) center / contain no-repeat;
+}
+.welcome h2 {
+  margin: 0 0 12px;
+  font-family: var(--serif); font-weight: 400;
+  font-size: 42px; line-height: 1.04; letter-spacing: -.01em;
+  color: var(--ink);
+}
+.welcome p { margin: 0 0 10px; font-size: 14px; line-height: 1.6; }
+.welcome .fine { margin-top: 16px; font-size: 12.5px; color: var(--ink-3); }
+
+.row { position: relative; max-width: var(--col); margin: 0 auto; padding: 0 24px; }
+
+.msg {
+  min-width: 0;
+  font-size: 14.5px; line-height: 1.62;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.msg strong { font-weight: 650; }
+.msg code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surf-3);
+  border: 1px solid var(--line);
+  font: 12.5px/1.5 var(--mono);
+}
+
+/* yours: a bubble on the right */
+.msg.user {
+  width: fit-content; max-width: 82%;
+  margin: 26px 0 0 auto;
+  padding: 10px 15px;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--surf-4);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--hi);
+}
+.chat-pane > .row:first-child > .msg.user { margin-top: 10px; }
+
+/* Claude's: plain words across the column */
+.msg.claude { margin-top: 12px; }
+/* the caret while words are arriving */
+.msg.claude.streaming::after {
+  content: "";
+  display: inline-block;
+  width: 2px; height: 1.05em; margin-left: 2px;
+  vertical-align: -.16em;
+  border-radius: 1px;
+  background: var(--accent);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+/* The first of Claude's rows after anything else starts its turn, and gets
+   the orb and its name over it. Claude's rows are its words, its steps and
+   the files it made; app.js puts each in its own .row. */
+.chat-pane > .row:first-child:has(> .msg.claude, > .tool-chip, > .file-card),
+.chat-pane > :not(.row:has(> .msg.claude, > .tool-chip, > .file-card)) + .row:has(> .msg.claude, > .tool-chip, > .file-card) {
+  margin-top: 24px;
+  padding-top: 30px;
+}
+.chat-pane > .row:first-child:has(> .msg.claude, > .tool-chip, > .file-card) > :first-child,
+.chat-pane > :not(.row:has(> .msg.claude, > .tool-chip, > .file-card)) + .row:has(> .msg.claude, > .tool-chip, > .file-card) > :first-child {
+  margin-top: 0;
+}
+/* the orb */
+.chat-pane > .row:first-child:has(> .msg.claude, > .tool-chip, > .file-card)::before,
+.chat-pane > :not(.row:has(> .msg.claude, > .tool-chip, > .file-card)) + .row:has(> .msg.claude, > .tool-chip, > .file-card)::before {
+  content: "";
+  position: absolute; left: 24px; top: 0;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 0 16px -2px var(--shine-1);
+}
+/* its spark, in the label colour the gradient is checked against */
+.chat-pane > .row:first-child:has(> .msg.claude, > .tool-chip, > .file-card)::after,
+.chat-pane > :not(.row:has(> .msg.claude, > .tool-chip, > .file-card)) + .row:has(> .msg.claude, > .tool-chip, > .file-card)::after {
+  content: "";
+  position: absolute; left: 28.5px; top: 4.5px;
+  width: 11px; height: 11px;
+  background: var(--on-grad);
+  -webkit-mask: var(--m-spark) center / contain no-repeat; mask: var(--m-spark) center / contain no-repeat;
+}
+/* the name */
+.chat-pane > .row:first-child:has(> .msg.claude, > .tool-chip, > .file-card) > :is(.msg.claude, .tool-chip, .file-card)::before,
+.chat-pane > :not(.row:has(> .msg.claude, > .tool-chip, > .file-card)) + .row:has(> .msg.claude, > .tool-chip, > .file-card) > :is(.msg.claude, .tool-chip, .file-card)::before {
+  content: "Claude";
+  position: absolute; left: 53px; top: 0;
+  font-family: var(--sans); font-size: 12px; font-weight: 600; line-height: 20px;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* the server explaining itself: a pause, a retry, a tab switch, an error */
+.msg.system {
+  width: fit-content; max-width: 88%;
+  margin: 18px auto 0;
+  padding: 6px 14px;
+  border-radius: 13px;
+  background: var(--surf-2);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12.5px; line-height: 1.5;
+  text-align: center;
+}
+.msg.error {
+  color: var(--danger-ink);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+}
+
+/* ---- steps: what Claude is doing, one line each ---- */
+.tool-chip {
+  display: flex; align-items: center; gap: 10px;
+  max-width: 100%; min-height: 26px;
+  padding: 4px 0;
+  font-size: 13px; line-height: 1.35;
+  color: var(--ink-2);
+}
+.tool-chip .state {
+  flex: none;
+  width: 18px; height: 18px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--surf-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink-3);
+}
+.tool-chip .state .ic { width: 10px; height: 10px; stroke-width: 2.8; }
+.tool-chip .state.spinner {
+  background: none; box-shadow: none;
+  border: 2px solid var(--line-2);
+  border-top-color: var(--accent);
+}
+.tool-chip.ok .state {
+  color: var(--accent-2-ink);
+  background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-2) 55%, transparent);
+}
+.tool-chip.fail .state {
+  color: var(--danger-ink);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.tool-chip.fail .detail { color: var(--danger-ink); }
+/* a turn that ended before the step reported back */
+.tool-chip.cut .state::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); }
+.tool-chip .detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the step running right now reads brighter than the finished ones */
+.tool-chip:not(.ok):not(.fail):not(.cut) .detail { color: var(--ink); }
+
+/* one line threads the steps of a turn together */
+.chat-pane > .row:has(> .tool-chip) + .row:has(> .tool-chip)::before {
+  content: "";
+  position: absolute; left: 32.5px; top: -4px;
+  width: 1px; height: 8px;
+  background: color-mix(in srgb, var(--accent-2) 40%, transparent);
+}
+.chat-pane > .row:has(> .tool-chip) + .row:has(> .msg.claude) > .msg.claude { margin-top: 8px; }
+
+/* ---- a file Claude made, handed back ---- */
+.file-card {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 10px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 14px;
+  background: var(--inset);
+  border: 1px solid var(--line);
+}
+.file-card > svg { display: none; }
+/* a little lit page, labelled with the file's type */
+.file-card::after {
+  content: attr(data-ext);
+  order: -1;
+  flex: none;
+  width: 32px; height: 40px;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 4px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(color-mix(in srgb, var(--paper-ink) 24%, var(--paper)) 0 1.5px, transparent 1.5px 5px) 6px 8px / 20px 16px no-repeat,
+    var(--paper);
+  box-shadow: 0 0 0 1px var(--paper-edge), 0 6px 16px -6px var(--shine-2);
+  font-size: 7.5px; font-weight: 700; letter-spacing: .04em; line-height: 1;
+  color: color-mix(in oklab, var(--g1) 60%, var(--paper-ink));
+}
+.file-card .file-name {
+  flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13.5px; font-weight: 600; color: var(--ink);
+}
+.file-card .file-name::after {
+  content: "Saved in Documents";
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px; font-weight: 400; color: var(--ink-3);
+}
+
+/* quiet buttons (Preview, Open, Stop) */
+.ghost-btn {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 30px; padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line-2);
+  background: var(--surf-2);
+  box-shadow: inset 0 1px 0 var(--hi);
+  color: var(--ink);
+  font-size: 12.5px; font-weight: 600;
+  white-space: nowrap;
+}
+.ghost-btn:hover { background: var(--surf-3); border-color: var(--line-3); }
+.ghost-btn.small { height: 26px; padding: 0 9px; border-radius: 8px; font-size: 12px; gap: 5px; }
+.ghost-btn .ic { width: 13px; height: 13px; }
+.file-card .ghost-btn::before, .doc-row .ghost-btn::before {
+  content: ""; flex: none; width: 13px; height: 13px;
+  background: currentColor;
+  -webkit-mask: var(--m-open) center / contain no-repeat; mask: var(--m-open) center / contain no-repeat;
+}
+.file-card .ghost-btn:first-of-type::before { -webkit-mask-image: var(--m-eye); mask-image: var(--m-eye); }
+
+/* ==========================================================================
+   The live view: the tab, in a browser window, clickable
+   ========================================================================== */
+
+#tabView {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; flex-direction: column;
+  outline: none;
+}
+.tv-frame {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--raise);
+  box-shadow:
+    0 0 0 1px var(--line-2),
+    0 30px 90px -24px var(--shine-2),
+    0 0 100px -24px var(--glow-3);
+  transition: box-shadow 140ms ease;
+}
+/* focused: your typing goes into the page */
+#tabView:focus .tv-frame {
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent),
+    0 30px 90px -24px var(--shine-2),
+    0 0 100px -24px var(--glow-3);
+}
+.tv-bar {
+  flex: none;
+  display: flex; align-items: center; gap: 12px;
+  height: 42px; padding: 0 12px 0 14px;
+  background: linear-gradient(180deg, var(--raise-2), var(--raise));
+  border-bottom: 1px solid var(--line);
+}
+.tv-lights { display: flex; gap: 7px; }
+.tv-lights i { width: 10px; height: 10px; border-radius: 50%; background: var(--surf-4); box-shadow: inset 0 0 0 1px var(--line); }
+.new-tab-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 11px 0 8px;
+  border-radius: 9px;
+  border: 1px solid var(--line-2);
+  background: var(--surf-2);
+  color: var(--ink-2);
+  font-size: 12.5px; font-weight: 500;
+  white-space: nowrap;
+}
+.new-tab-btn .ic { width: 14px; height: 14px; color: var(--accent-ink); stroke-width: 2; }
+.new-tab-btn:hover { color: var(--ink); background: var(--surf-3); }
+.new-tab-btn:disabled { opacity: .55; }
+/* "Live" only while a picture of the page is actually showing */
+.tv-live {
+  display: none; align-items: center; gap: 7px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--danger-ink);
+}
+.tv-live i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent), 0 0 10px var(--danger);
+}
+#tabView:has(#tabImg:not([hidden])) .tv-live { display: inline-flex; }
+
+.tv-screen {
+  position: relative;
+  flex: 1; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--well);
+  overflow: hidden;
+}
+/* The page itself. Sized only by max-width/max-height so it keeps the
+   page's shape; app.js maps clicks through this exact box. */
+#tabImg {
+  display: block;
+  max-width: 100%; max-height: 100%;
+  background: var(--paper);
+  /* shadow only: a border or padding would move the click map */
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px -24px rgba(0, 0, 0, .55);
+  user-select: none;
+  -webkit-user-drag: none;
+  cursor: default;
+}
+.tab-hint {
+  max-width: 520px; padding: 0 24px;
+  text-align: center;
+  font-size: 13.5px; line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.tv-cap {
+  flex: none;
+  display: flex; align-items: center;
+  min-height: 34px; margin-top: 6px; padding: 0 6px;
+  font-size: 12px; line-height: 1.4;
+  color: var(--ink-3);
+}
+.tv-cap .ic { width: 14px; height: 14px; margin: -2px 8px 0 0; color: var(--accent-ink); }
+.tv-cap b { font-weight: 600; color: var(--ink); }
+.tv-cap-keys { display: none; }
+#tabView:focus .tv-cap-idle { display: none; }
+#tabView:focus .tv-cap-keys { display: block; }
+
+/* ==========================================================================
+   Documents: the files Claude made
+   ========================================================================== */
+
+#docsView {
+  position: absolute; inset: 0; z-index: 1;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+}
+.docs-side {
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 16px 10px 10px;
+  border-radius: 18px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--hi);
+}
+.docs-head { flex: none; padding: 0 8px 12px; }
+.docs-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 27px; line-height: 1; color: var(--ink); }
+.docs-head span { display: block; margin-top: 5px; font-size: 12px; color: var(--ink-3); }
+
+#docsList { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.doc-row {
+  flex: none;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  /* the file name has the full width; Open sits beside its size and date */
+  grid-template-areas: "ico name name" "ico meta open";
+  align-items: center;
+  column-gap: 12px; row-gap: 3px;
+  padding: 9px 8px 8px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+/* a file tile: tinted square + the page icon on top of it */
+.doc-row::before {
+  content: "";
+  grid-area: ico;
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.doc-row::after {
+  content: "";
+  grid-area: ico;
+  justify-self: center;
+  width: 17px; height: 17px;
+  background: var(--accent-ink);
+  -webkit-mask: var(--m-doc) center / contain no-repeat; mask: var(--m-doc) center / contain no-repeat;
+}
+.doc-row:hover { background: var(--surf-3); }
+.doc-row.active {
+  background: linear-gradient(180deg, var(--raise-2), var(--raise)) padding-box, var(--grad) border-box;
+  box-shadow: 0 8px 22px -12px var(--shine-1);
+}
+.doc-name { grid-area: name; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--ink); }
+.doc-meta { grid-area: meta; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.doc-row .ghost-btn { grid-area: open; height: 24px; padding: 0 9px; font-size: 12px; border-radius: 8px; }
+.docs-empty { padding: 8px 8px; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+
+.docs-stage {
+  position: relative;
+  min-width: 0; min-height: 0;
+  display: flex; justify-content: center;
+}
+/* the file, as white paper lit against the dark */
+#docPreview {
+  flex: 1; min-height: 0;
+  max-width: 860px;
+  margin: 0;
+  overflow: auto;
+  padding: 40px 52px 48px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font: 14px/1.7 var(--sans);
+  white-space: pre-wrap;
+  word-break: break-word;
+  scrollbar-color: color-mix(in srgb, var(--paper-ink) 28%, transparent) transparent;
+  box-shadow:
+    0 0 0 1px var(--paper-edge),
+    0 30px 90px -24px var(--shine-2),
+    0 0 90px -24px color-mix(in srgb, var(--g3) 34%, transparent);
+}
+#docPreview::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--paper-ink) 28%, transparent); background-clip: padding-box; }
+#docPreview::selection { background: color-mix(in srgb, var(--g1) 24%, var(--paper)); }
+#docFrame {
+  flex: 1; min-width: 0; min-height: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--paper-edge), 0 30px 90px -24px var(--shine-2);
+}
+.docs-placeholder {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  border-radius: 18px;
+  border: 1px dashed var(--line-2);
+  background: var(--surf-b);
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.docs-placeholder .ic { width: 26px; height: 26px; color: var(--ink-3); stroke-width: 1.4; }
+.docs-stage:has(> #docPreview:not([hidden])) .docs-placeholder,
+.docs-stage:has(> #docFrame:not([hidden])) .docs-placeholder { display: none; }
+
+/* ==========================================================================
+   The composer
+   ========================================================================== */
+
+.foot {
+  position: relative; z-index: 3;
+  flex: none;
+  width: 100%; max-width: var(--col);
+  margin: 0 auto;
+  padding: 12px 24px 8px;
+}
+[data-framed="1"] .foot { padding-bottom: 10px; }
+
+#busyLine {
+  display: flex; align-items: center; gap: 9px;
+  margin: 0 0 10px; padding: 0 4px;
+  font-size: 12.5px; color: var(--ink-2);
+}
+/* waiting: the four-pointed spark, pulsing */
+.busy-spark { display: inline-flex; color: var(--accent-ink); animation: spark 1.15s ease-in-out infinite; }
+.busy-spark .ic { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+@keyframes spark {
+  0%, 100% { opacity: .45; transform: scale(.85) rotate(0deg); }
+  50%      { opacity: 1;   transform: scale(1.12) rotate(45deg); }
+}
+#stopBtn .ic { fill: currentColor; stroke: none; width: 12px; height: 12px; }
+
+#attachRow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.attach-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 30px; padding: 0 4px 0 9px;
+  border-radius: 10px;
+  background: var(--inset);
+  border: 1px solid var(--line-2);
+  color: var(--ink);
+  font-size: 12.5px; font-weight: 500;
+}
+.attach-chip::before {
+  content: ""; flex: none; width: 15px; height: 15px;
+  background: var(--accent-ink);
+  -webkit-mask: var(--m-doc) center / contain no-repeat; mask: var(--m-doc) center / contain no-repeat;
+}
+.attach-chip .x {
+  flex: none;
+  width: 22px; height: 22px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 7px;
+  background: none;
+  color: var(--ink-3);
+}
+.attach-chip .x .ic { width: 12px; height: 12px; stroke-width: 2; }
+.attach-chip .x:hover { color: var(--danger-ink); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+
+/* The box with the glowing gradient border, as on every Slate screen. */
+.glow-box {
+  position: relative;
+  border: 1.5px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, var(--raise), var(--well)) padding-box,
+    var(--grad) border-box;
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--g1) 8%, transparent),
+    0 18px 60px -14px var(--shine-2),
+    0 10px 50px -10px color-mix(in srgb, var(--g3) 35%, transparent);
+  transition: box-shadow 160ms ease;
+}
+.glow-box:focus-within {
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--g1) 16%, transparent),
+    0 18px 60px -14px var(--shine-2),
+    0 10px 50px -10px color-mix(in srgb, var(--g3) 45%, transparent);
+}
+.composer { display: flex; flex-direction: column; padding: 13px 9px 9px 16px; }
+#input {
+  display: block;
+  width: 100%;
+  min-height: 34px; max-height: 160px;
+  padding: 3px 8px 10px 2px;
+  resize: none;
+  border: 0; outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px; line-height: 1.5;
+}
+#input::placeholder { color: var(--ink-3); opacity: 1; }
+.composer-row { display: flex; align-items: center; gap: 8px; }
+#attachBtn { margin-left: -6px; border-color: transparent; background: none; }
+#attachBtn .ic { width: 17px; height: 17px; }
+#attachBtn:hover { background: var(--surf-3); border-color: var(--line); }
+.model-pick select { height: 32px; font-size: 12.5px; padding-left: 31px; }
+.model-pick .pick-ico { width: 13px; height: 13px; fill: currentColor; stroke: none; }
+#sendBtn {
+  flex: none;
+  width: 38px; height: 38px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 12px;
+  color: var(--on-grad);
+  background: var(--grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 8px 20px -6px var(--shine-1);
+  transition: filter 120ms ease, opacity 120ms ease;
+}
+#sendBtn .ic { width: 18px; height: 18px; stroke-width: 2.1; }
+#sendBtn:hover:not(:disabled) { filter: brightness(1.06) saturate(1.05); }
+#sendBtn:disabled { opacity: .45; box-shadow: none; }
 
 #metaLine {
-  max-width: 780px;
-  margin: 6px auto 0;
-  color: var(--muted);
-  font-size: 12px;
-  min-height: 15px;
+  min-height: 16px;
+  margin-top: 8px; padding: 0 6px;
+  font-size: 11.5px; line-height: 16px;
+  color: var(--ink-3);
+  text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Smaller windows
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+  :root { --side-w: 224px; }
+  #tabSelect { width: 240px; }
+  #docsView { grid-template-columns: 260px minmax(0, 1fr); }
+}
+@media (max-width: 1060px) {
+  .kicker { display: none; }
+  #tabSelect { width: 220px; }
+}
+@media (max-width: 920px) {
+  /* the connection pill keeps its dot; its words stay in the tooltip */
+  .status-dot { width: 26px; padding: 0; justify-content: center; }
+  .status-dot::after { display: none; }
+  #tabSelect { width: 200px; }
+  .seg button { padding: 0 10px; }
+}
+/* narrow: the chats become a strip along the top */
+@media (max-width: 720px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #sidebar { flex-direction: row; align-items: center; gap: 8px; padding: 8px; }
+  .side-head, .side-label { display: none; }
+  .side-new { width: auto; margin: 0; padding: 0 12px; }
+  #chatList { flex-direction: row; overflow-x: auto; overflow-y: hidden; margin: 0; padding: 0; }
+  .chat-item { max-width: 200px; }
+  #docsView { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 40%) minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .spinner { animation-duration: 2.4s; }
+  .busy-spark { animation: none; opacity: .9; }
+  .msg.claude.streaming::after { animation: none; }
 }

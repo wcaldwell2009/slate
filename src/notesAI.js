@@ -36,9 +36,11 @@ function runClaude(prompt, cwd, timeoutMs = 240000) {
   return new Promise((resolve, reject) => {
     const isWin = process.platform === 'win32';
     const cmd = isWin ? 'cmd' : 'claude';
+    // --setting-sources '': a hidden call loads none of the personal or project settings
+    // (Will's own hooks, or this folder's GitHub sync hooks). Same rule as claude.js.
     const args = isWin
-      ? ['/c', 'claude', '-p', '--output-format', 'text', '--allowedTools', 'Read']
-      : ['-p', '--output-format', 'text', '--allowedTools', 'Read'];
+      ? ['/c', 'claude', '-p', '--output-format', 'text', '--setting-sources', '', '--allowedTools', 'Read']
+      : ['-p', '--output-format', 'text', '--setting-sources', '', '--allowedTools', 'Read'];
     const child = spawn(cmd, args, { cwd, windowsHide: true });
     let out = '';
     let err = '';

@@ -2862,3 +2862,222 @@ test('the copilot module stays a bystander to Slate', () => {
     assert.ok(!src.includes(forbidden), `copilot.js must not mention ${forbidden}`);
   }
 });
+
+// ---- round 78: colour schemes, fonts and Settings ------------------------
+test('themes: the stylesheet is exactly what the generator makes, and Copilot has the same copy', () => {
+  const build = require('../tools/themes/build.js');
+  const { css, json } = build.render();
+  const pub = path.join(__dirname, '..', 'public');
+  assert.equal(fs.readFileSync(path.join(pub, 'themes.css'), 'utf8'), css,
+    'public/themes.css is stale — run `npm run themes`');
+  assert.equal(fs.readFileSync(path.join(pub, 'themes.json'), 'utf8'), json,
+    'public/themes.json is stale — run `npm run themes`');
+  const copilotCss = path.join(__dirname, '..', 'browser-copilot', 'public', 'themes.css');
+  if (fs.existsSync(path.dirname(copilotCss))) {
+    assert.equal(fs.readFileSync(copilotCss, 'utf8'), css, 'the copilot copy of themes.css has drifted');
+  }
+});
+
+test('themes: every scheme has a dark and a light block, and every block names every colour', () => {
+  const build = require('../tools/themes/build.js');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'themes.css'), 'utf8');
+  const blocks = {};
+  for (const m of css.matchAll(/\[data-scheme="([a-z-]+)"\]\[data-mode="(dark|light)"\] \{([^}]*)\}/g)) {
+    blocks[m[1] + '/' + m[2]] = m[3];
+  }
+  assert.ok(build.SCHEMES.length >= 6, 'at least six schemes');
+  const names = Object.keys(build.tokens(build.SCHEMES[0], 'dark').tokens);
+  for (const s of build.SCHEMES) {
+    for (const mode of ['dark', 'light']) {
+      const body = blocks[s.id + '/' + mode];
+      assert.ok(body, `${s.id} has no ${mode} block`);
+      for (const n of names) assert.ok(body.includes(n + ':'), `${s.id} ${mode} is missing ${n}`);
+    }
+  }
+  // Nothing else in Slate's own stylesheet may name a scheme colour: it only
+  // uses the variables, so a scheme can't be half applied.
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'public', 'styles.css'), 'utf8');
+  for (const s of build.SCHEMES) {
+    for (const mode of ['dark', 'light']) {
+      const accent = s[mode].accent.toUpperCase();
+      assert.ok(!styles.toUpperCase().includes(accent), `styles.css hard-codes ${s.id} ${mode}'s accent ${accent}`);
+    }
+  }
+});
+
+test('themes: text is readable in every scheme, dark and light', () => {
+  const build = require('../tools/themes/build.js');
+  for (const s of build.SCHEMES) {
+    for (const mode of ['dark', 'light']) {
+      const { checks } = build.tokens(s, mode);
+      const where = `${s.id} ${mode}`;
+      assert.ok(checks.ink >= build.MIN.ink - 0.01, `${where}: main text ${checks.ink.toFixed(2)}`);
+      assert.ok(checks.ink2 >= build.MIN.ink2 - 0.01, `${where}: second text ${checks.ink2.toFixed(2)}`);
+      assert.ok(checks.ink3 >= build.MIN.ink3 - 0.01, `${where}: quiet text ${checks.ink3.toFixed(2)}`);
+      for (const k of ['accentInk', 'accent2Ink', 'warmInk', 'dangerInk']) {
+        assert.ok(checks[k] >= build.MIN.accentText - 0.01, `${where}: ${k} ${checks[k].toFixed(2)}`);
+      }
+      assert.ok(checks.label >= build.MIN.label - 0.01, `${where}: button labels ${checks.label.toFixed(2)}`);
+      assert.ok(checks.labelEnd >= build.MIN.labelEnd - 0.01, `${where}: button label at the far end ${checks.labelEnd.toFixed(2)}`);
+    }
+  }
+});
+
+test('fonts are built in, never fetched from the internet', () => {
+  const pub = path.join(__dirname, '..', 'public');
+  const html = fs.readFileSync(path.join(pub, 'index.html'), 'utf8');
+  const fontsCss = fs.readFileSync(path.join(pub, 'fonts', 'fonts.css'), 'utf8');
+  for (const [name, text] of [['index.html', html], ['fonts.css', fontsCss], ['styles.css', fs.readFileSync(path.join(pub, 'styles.css'), 'utf8')]]) {
+    assert.ok(!/fonts\.googleapis|fonts\.gstatic|https?:\/\//.test(text.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '')),
+      `${name} reaches out to the internet`);
+  }
+  const files = [...fontsCss.matchAll(/url\("?\/fonts\/([^")]+)"?\)/g)].map((m) => m[1]);
+  assert.ok(files.length >= 3, 'fonts.css names its font files');
+  for (const f of files) assert.ok(fs.existsSync(path.join(pub, 'fonts', f)), `missing font file ${f}`);
+});
+
+test('settings: only known settings with allowed values are kept', async () => {
+  // Through the test server, whose database is a throwaway (never Will's).
+  const getPrefs = async () => (await (await fetch(BASE + '/api/prefs')).json()).prefs;
+  const send = async (body) => (await fetch(BASE + '/api/prefs', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  })).json();
+  try {
+    const start = await getPrefs();
+    assert.equal(start.scheme, 'aurora');
+    assert.equal(start.mode, 'dark');
+    assert.equal(start.spellcheck, true);
+
+    const ok = await send({ scheme: 'gruvbox', mode: 'system', glow: 'soft', spellcheck: false, doc_format: 'pdf' });
+    assert.equal(ok.ok, true);
+    assert.deepEqual(ok.ignored || [], []);
+    const now = await getPrefs();
+    assert.equal(now.scheme, 'gruvbox');
+    assert.equal(now.mode, 'system');
+    assert.equal(now.glow, 'soft');
+    assert.equal(now.spellcheck, false);
+    assert.equal(now.doc_format, 'pdf');
+
+    const junk = await send({ scheme: 'not-a-scheme', mode: 'sepia', doc_format: 'exe', spellcheck: 'yes', admin: true });
+    for (const k of ['scheme', 'mode', 'doc_format', 'spellcheck', 'admin']) {
+      assert.ok((junk.ignored || []).includes(k), `${k} should have been refused`);
+    }
+    const after = await getPrefs();
+    assert.equal(after.scheme, 'gruvbox', 'a refused value changes nothing');
+    assert.equal(after.mode, 'system');
+    assert.equal(after.doc_format, 'pdf');
+    assert.ok(!('admin' in after), 'an unknown setting is not stored');
+
+    // The name on papers is tidied and capped, and the hand-in heading uses it.
+    await send({ student_name: '   Will    ' + 'x'.repeat(200) });
+    const named = await getPrefs();
+    assert.ok(named.student_name.startsWith('Will x'));
+    assert.ok(named.student_name.length <= 80);
+  } finally {
+    await send({ scheme: 'aurora', mode: 'dark', glow: 'full', spellcheck: true, chat_open: false,
+      autosync: true, doc_format: 'docx', slides_format: 'pptx', student_name: '' });
+  }
+});
+
+test('Slate finds Claude Code even when it was opened with a bare PATH (the Desktop icon)', () => {
+  // Finder hands the Desktop icon PATH=/usr/bin:/bin:/usr/sbin:/sbin, and Claude
+  // Code lives in ~/.local/bin, so every hidden `claude -p` failed with ENOENT.
+  const { addClaudeToPath } = require('../src/claudePath');
+  const home = path.join(path.sep, 'Users', 'someone');
+  const local = path.join(home, '.local', 'bin');
+  const exists = (f) => f === path.join(local, 'claude');
+  const opts = { home, execPath: path.join(path.sep, 'opt', 'node', 'bin', 'node'), exists };
+
+  const bare = { PATH: ['/usr/bin', '/bin', '/usr/sbin', '/sbin'].join(path.delimiter) };
+  const before = bare.PATH;
+  assert.equal(addClaudeToPath(bare, opts), local, 'it finds the folder claude is in');
+  assert.equal(bare.PATH, before + path.delimiter + local, 'and adds it on the END, so nothing already on PATH is overridden');
+
+  const fine = { PATH: ['/x/bin', local].join(path.delimiter) };
+  assert.equal(addClaudeToPath(fine, opts), null, 'already reachable: nothing to do');
+  assert.equal(fine.PATH, ['/x/bin', local].join(path.delimiter), 'and PATH is left exactly as it was');
+
+  const none = { PATH: '/usr/bin' };
+  assert.equal(addClaudeToPath(none, { ...opts, exists: () => false }), null, 'no claude anywhere: nothing added');
+  assert.equal(none.PATH, '/usr/bin');
+
+  const src = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  const at = src.indexOf("require('./src/claudePath').addClaudeToPath()");
+  assert.ok(at > 0 && at < src.indexOf("require('./src/api')"),
+    'server.js fixes PATH before it loads anything that spawns claude');
+});
+
+test('a Canvas that turns the token down is reported, not hidden behind a green dot', async () => {
+  // From 2026-09-23 every hourly sync on Will's Mac failed with a 401, and the
+  // only trace was a line in a log file. The status now carries the last
+  // failure until something clears it. Throwaway server, own database, and a
+  // fake Canvas on this machine that knows who you are but refuses everything
+  // else — the shape of an expired token.
+  const http = require('node:http');
+  const net = require('node:net');
+  const freePort = () => new Promise((resolve) => {
+    const srv = net.createServer();
+    srv.listen(0, '127.0.0.1', () => { const p = srv.address().port; srv.close(() => resolve(p)); });
+  });
+  const fake = http.createServer((req, res) => {
+    res.setHeader('content-type', 'application/json');
+    if (req.url.startsWith('/api/v1/users/self')) return res.end(JSON.stringify({ id: 7, name: 'Test Student' }));
+    res.statusCode = 401;
+    res.end(JSON.stringify({ errors: [{ message: 'Invalid access token.' }] }));
+  });
+  await new Promise((r) => fake.listen(0, '127.0.0.1', r));
+  const fakeBase = `http://127.0.0.1:${fake.address().port}`;
+
+  const port = await freePort();
+  const BASE3 = `http://127.0.0.1:${port}`;
+  const dir = fs.mkdtempSync(path.join(TMP, 'trouble-'));
+  const env = { ...process.env, PORT: String(port), SLATE_OPEN: '0', SLATE_NO_AI: '1', SLATE_NO_AUTOSYNC: '1',
+    SLATE_DB_PATH: path.join(dir, 'trouble.db'), SLATE_DATA_DIR: dir, SLATE_DESKTOP_DIR: dir };
+  delete env.CANVAS_MODE; delete env.CANVAS_API_TOKEN; delete env.CANVAS_BASE_URL;
+  const child = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env, stdio: 'ignore' });
+  const g = async (p) => (await fetch(BASE3 + p)).json();
+  const p3 = async (p, b) => (await fetch(BASE3 + p, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b || {}),
+  })).json();
+  try {
+    let up = false;
+    for (let i = 0; i < 50 && child.exitCode === null; i++) {
+      try { await g('/api/status'); up = true; break; } catch { await new Promise((r) => setTimeout(r, 200)); }
+    }
+    assert.ok(up, `the throwaway server started (exit ${child.exitCode})`);
+    assert.equal((await g('/api/status')).sync_error, null, 'nothing has failed yet');
+
+    const c = await p3('/api/canvas', { base_url: fakeBase, token: 'tok-1234' });
+    assert.equal(c.ok, true, 'the token checks out against users/self');
+    assert.match(String(c.error), /first sync failed/, 'but the first sync is refused, and connecting says so');
+    let st = await g('/api/status');
+    assert.equal(st.canvas_mode, 'real');
+    assert.match(String(st.sync_error && st.sync_error.message), /401/, 'and the status carries it');
+
+    await fetch(BASE3 + '/api/sync', { method: 'POST' });
+    st = await g('/api/status');
+    assert.match(String(st.sync_error && st.sync_error.message), /401/, 'Sync now failing keeps it there');
+    assert.ok(!Number.isNaN(Date.parse(st.sync_error.at)), 'with when it happened');
+
+    await p3('/api/canvas/disconnect');
+    st = await g('/api/status');
+    assert.equal(st.sync_error, null, 'disconnecting clears it');
+    assert.equal(st.canvas_mode, 'none');
+  } finally {
+    child.kill();
+    fake.close();
+  }
+});
+
+test('every hidden claude call loads no personal or project settings', () => {
+  // This folder's .claude/settings.json runs GitHub sync hooks (connect-pc), and
+  // Will's own settings inject his working rules. A hidden `claude -p` running in
+  // the project folder would load both: the hooks would pull, commit and push
+  // from inside a background AI call. claude.js already passed the flag; these
+  // four older copies of the spawn did not.
+  for (const f of ['simplify.js', 'outline.js', 'unstuck.js', 'notesAI.js', 'claude.js']) {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
+    assert.ok(/'--setting-sources', ''/.test(src) || /NO_PERSONAL_SETTINGS/.test(src), `${f} passes --setting-sources ''`);
+  }
+});
+

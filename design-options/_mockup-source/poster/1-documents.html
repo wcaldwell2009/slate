@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slate — Documents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="tool-docs">
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 16h5"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v4M8 20h8"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 4l14 6.5-6 2-2.2 6z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-unlink" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/><path d="M4 4l16 16"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+</svg>
+
+<div class="app">
+
+  <header class="top">
+    <a class="brand" href="1-documents.html" aria-label="Slate">SLATE<i></i></a>
+
+    <nav class="tabs" aria-label="Tools">
+      <a class="tab tab-docs is-active" href="1-documents.html"><svg class="i"><use href="#i-doc"/></svg>Documents</a>
+      <a class="tab tab-slides" href="3-slideshow.html"><svg class="i"><use href="#i-slides"/></svg>Slideshows</a>
+      <a class="tab tab-copilot" href="4-copilot.html"><svg class="i"><use href="#i-cursor"/></svg>Copilot</a>
+      <a class="tab tab-marks" href="#"><svg class="i"><use href="#i-drop"/></svg>Watermarks</a>
+    </nav>
+
+    <div class="utils">
+      <span class="sync"><span class="tick"><svg class="i"><use href="#i-check"/></svg></span>Canvas synced 2:05 PM</span>
+      <a class="util" href="#"><svg class="i"><use href="#i-link"/></svg>Canvas</a>
+      <a class="util" href="#"><svg class="i"><use href="#i-sliders"/></svg>Admin</a>
+    </div>
+  </header>
+
+  <main class="sheet">
+
+    <div class="band">
+      <h1 class="band-title">Documents</h1>
+      <div class="today"><b>TODAY</b><span>Wednesday, December 9</span></div>
+      <div class="band-right">
+        <a class="btn btn-primary" href="2-writing.html"><span class="tile"><svg class="i"><use href="#i-plus"/></svg></span>New document</a>
+      </div>
+    </div>
+
+    <div class="body docs-body">
+
+      <div class="filters">
+        <span class="chip is-on">All <em>6</em></span>
+        <span class="chip">In progress <em>4</em></span>
+        <span class="chip">Handed in <em>1</em></span>
+        <span class="chip">Not started <em>1</em></span>
+        <span class="sort">Sorted by <span class="chip">Due date <svg class="i i-sm"><use href="#i-chev"/></svg></span></span>
+      </div>
+
+      <div class="grid">
+
+        <article class="card c-pink">
+          <header class="card-band"><span class="card-class">English IV</span><span class="card-edited">Edited 2 hours ago</span></header>
+          <div class="card-main">
+            <h2 class="card-title">The American Dream, Revisited</h2>
+            <p class="card-link"><svg class="i"><use href="#i-link"/></svg>Gatsby Argument Essay</p>
+          </div>
+          <footer class="card-foot">
+            <div class="card-meta">
+              <span class="stamp"><svg class="i"><use href="#i-clock"/></svg>Due Fri, Dec 11 · 11:59 PM</span>
+              <span class="card-size"><svg class="i"><use href="#i-doc"/></svg>612 words · 2.1 pages</span>
+            </div>
+            <span class="sticker">In progress</span>
+          </footer>
+        </article>
+
+        <article class="card c-lilac">
+          <header class="card-band"><span class="card-class">AP Cybersecurity</span><span class="card-edited">Edited yesterday</span></header>
+          <div class="card-main">
+            <h2 class="card-title">Lab 3.2.2 Write-up</h2>
+            <p class="card-link"><svg class="i"><use href="#i-link"/></svg>Baseline Network Traffic</p>
+          </div>
+          <footer class="card-foot">
+            <div class="card-meta">
+              <span class="stamp"><svg class="i"><use href="#i-clock"/></svg>Due Mon, Dec 14 · 8:00 AM</span>
+              <span class="card-size"><svg class="i"><use href="#i-doc"/></svg>348 words · 1.2 pages</span>
+            </div>
+            <span class="sticker">In progress</span>
+          </footer>
+        </article>
+
+        <article class="card c-sun">
+          <header class="card-band"><span class="card-class">Bible 12</span><span class="card-edited">Edited Dec 7</span></header>
+          <div class="card-main">
+            <h2 class="card-title">Secular Ethics Reflection</h2>
+            <p class="card-link"><svg class="i"><use href="#i-link"/></svg>Ethics Reflection Paper</p>
+          </div>
+          <footer class="card-foot">
+            <div class="card-meta">
+              <span class="stamp"><svg class="i"><use href="#i-clock"/></svg>Due Wed, Dec 16 · 11:59 PM</span>
+              <span class="card-size"><svg class="i"><use href="#i-doc"/></svg>905 words · 3.0 pages</span>
+            </div>
+            <span class="sticker is-done"><svg class="i"><use href="#i-check"/></svg>Handed in</span>
+          </footer>
+        </article>
+
+        <article class="card c-red">
+          <header class="card-band"><span class="card-class">AP Pre-Calculus</span><span class="card-edited">Edited Dec 5</span></header>
+          <div class="card-main">
+            <h2 class="card-title">Unit 4 Project Explanation</h2>
+            <p class="card-link"><svg class="i"><use href="#i-link"/></svg>Unit 4 Project: Modeling</p>
+          </div>
+          <footer class="card-foot">
+            <div class="card-meta">
+              <span class="stamp"><svg class="i"><use href="#i-clock"/></svg>Due Fri, Dec 18 · 3:00 PM</span>
+              <span class="card-size"><svg class="i"><use href="#i-doc"/></svg>120 words · 0.4 pages</span>
+            </div>
+            <span class="sticker">In progress</span>
+          </footer>
+        </article>
+
+        <article class="card c-sky">
+          <header class="card-band"><span class="card-class">U.S. Government</span><span class="card-edited">Edited Dec 4</span></header>
+          <div class="card-main">
+            <h2 class="card-title">Federalist No. 10 Response</h2>
+            <p class="card-link"><svg class="i"><use href="#i-link"/></svg>Federalist Papers Response</p>
+          </div>
+          <footer class="card-foot">
+            <div class="card-meta">
+              <span class="stamp"><svg class="i"><use href="#i-clock"/></svg>Due Tue, Jan 5 · 11:59 PM</span>
+              <span class="card-size"><svg class="i"><use href="#i-doc"/></svg>Not started</span>
+            </div>
+            <span class="sticker is-none">Not started</span>
+          </footer>
+        </article>
+
+        <article class="card c-none">
+          <header class="card-band"><span class="card-class">No class</span><span class="card-edited">Edited Dec 2</span></header>
+          <div class="card-main">
+            <h2 class="card-title">College Essay, Draft 3</h2>
+            <p class="card-link is-none"><svg class="i"><use href="#i-unlink"/></svg>Not linked</p>
+          </div>
+          <footer class="card-foot">
+            <div class="card-meta">
+              <span class="stamp is-none"><svg class="i"><use href="#i-clock"/></svg>No due date</span>
+              <span class="card-size"><svg class="i"><use href="#i-doc"/></svg>648 words · 2.2 pages</span>
+            </div>
+            <span class="sticker">In progress</span>
+          </footer>
+        </article>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

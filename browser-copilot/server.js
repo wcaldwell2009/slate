@@ -13,6 +13,7 @@ import * as docs from './lib/docs.js';
 import * as chats from './lib/chats.js';
 import { MODELS, currentModel, writeSettings } from './lib/settings.js';
 import { ChatSession } from './lib/claude.js';
+import * as slim from './lib/slim.js';
 import { getSessionInfo } from '@anthropic-ai/claude-agent-sdk';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -204,32 +205,191 @@ async function canResume(sessionId) {
 
 const starting = new Map(); // chatId -> Promise<ChatSession>, so two quick messages share one start
 
+// ---- keeping a long chat sendable -------------------------------------------
+// Three layers, because one chat grew to ~19 MB per request and Will's
+// connection then dropped every message ("API Error: Connection dropped"):
+//  1. Claude Code summarises its own chat past COMPACT_WINDOW (lib/claude.js).
+//  2. A chat coming back sheds its old screenshots and PDFs first (lib/slim.js
+//     — on a copy; the original session file is never touched).
+//  3. If a turn still dies on the connection, recover() below lightens the
+//     chat and sends the message again, then falls back to a fresh session
+//     that is handed the transcript. Only after both does the user see an
+//     error.
+const DROPPED = /connection|ECONNRESET|ETIMEDOUT|EPIPE|ENOTFOUND|socket|no response|timed? ?out|network|fetch failed|too large|too long|\b413\b/i;
+const HEAVY_TOKENS = Number(process.env.COPILOT_HEAVY_TOKENS) || 40000; // below this a chat is not the reason a request failed
+const HEAVY_BYTES = 1500000;
+
+function plainError(apiError) {
+  if (DROPPED.test(apiError)) return 'Could not reach Claude — the internet connection keeps dropping. Check the Wi-Fi and send that again.';
+  return 'Claude could not answer: ' + String(apiError).replace(/^API Error:\s*/i, '');
+}
+
+// The tab a message is about: its label for the header, and a fresh snapshot
+// so Claude can act without a read_page round trip.
+async function tabContext(tabId) {
+  let tabLabel = null;
+  let snapshot = null;
+  if (tabId) {
+    try {
+      const tab = (await chrome.listTabs()).find((t) => t.id === tabId);
+      if (tab) tabLabel = `"${tab.title}" — ${tab.url}`;
+      snapshot = await chrome.readPage(tabId);
+    } catch {
+      // Chrome not reachable; Claude's tools will report it.
+    }
+  }
+  return { tabLabel, snapshot };
+}
+
+function onSessionEvent(chatId, s, event) {
+  // A session that has been replaced or closed has nothing more to say.
+  if (sessions.get(chatId) !== s) return;
+  if (event.type === 'ready') chats.setSessionId(chatId, event.sessionId);
+  if (event.type === 'text') s.__turnBuf.push(event.text);
+  if (event.type === 'tidying') {
+    if (uiSend) uiSend({ type: 'notice', chatId, text: 'This chat is getting long — tidying it up so it stays quick. One moment…' });
+    return;
+  }
+  if (event.type === 'tidied') return;
+  if (event.type === 'retrying') {
+    if (uiSend) uiSend({ type: 'notice', chatId, text: 'The connection is shaky — still trying…' });
+    return;
+  }
+  if (event.type === 'turn_done') {
+    flushTurn(chatId, s);
+    if (event.contextTokens) chats.update(chatId, { ctx: event.contextTokens });
+    if (!event.apiError && s.__last && (s.__last.dropped || 0) < (Number(process.env.COPILOT_TEST_DROP_NEXT) || 0)) {
+      // Live checks only: pretend the connection dropped on this turn.
+      s.__last.dropped = (s.__last.dropped || 0) + 1;
+      event = { ...event, ok: false, apiError: 'API Error: Connection dropped (ECONNRESET)' };
+    }
+    if (event.apiError) {
+      if (recover(chatId, s, event.apiError)) return; // still working on it; the chat stays busy
+      if (uiSend) uiSend({ type: 'error', chatId, message: plainError(event.apiError) });
+      event = { ...event, subtype: null }; // already explained in words
+    }
+    s.__last = null;
+  }
+  if (uiSend) uiSend({ ...event, chatId });
+}
+
+// Start the Claude session behind a chat. fresh: do not resume the saved one.
+async function openSession(chatId, { fresh = false } = {}) {
+  const cwd = process.cwd();
+  const stored = chats.getChat(chatId);
+  let resume = !fresh && (await canResume(stored?.sessionId)) ? stored.sessionId : null;
+  if (resume) {
+    // Layer 2: screenshots from before the break are stale, and they and any
+    // opened PDFs are most of what makes a returning chat heavy.
+    const light = await slim.lighten(resume, cwd).catch(() => null);
+    if (light) {
+      if (stored.ownSession === resume) slim.discard(resume, cwd); // our own older copy
+      resume = light.sessionId;
+      chats.update(chatId, { sessionId: resume, ownSession: resume });
+    }
+  } else if (stored?.ownSession) {
+    // Starting over: a lightened copy this app made earlier is done with.
+    slim.discard(stored.ownSession, cwd);
+    chats.update(chatId, { ownSession: null });
+  }
+  // The model picker applies to chats started after it changes.
+  const s = new ChatSession((event) => onSessionEvent(chatId, s, event), currentModel(), { resume, chatId });
+  s.__turnBuf = [];
+  // No session to resume but a transcript on disk: hand it the story.
+  s.__needsReplay = !resume && !!(stored && stored.messages && stored.messages.length);
+  s.start();
+  sessions.set(chatId, s);
+  return s;
+}
+
 async function getSession(chatId) {
   let session = sessions.get(chatId);
+  if (starting.has(chatId)) session = await starting.get(chatId);
   if (!session) {
-    if (!starting.has(chatId)) {
-      starting.set(chatId, (async () => {
-        const stored = chats.getChat(chatId);
-        const resume = (await canResume(stored?.sessionId)) ? stored.sessionId : null;
-        // The model picker applies to chats started after it changes.
-        const s = new ChatSession((event) => {
-          if (event.type === 'ready') chats.setSessionId(chatId, event.sessionId);
-          if (event.type === 'text') s.__turnBuf.push(event.text);
-          if (event.type === 'turn_done') flushTurn(chatId, s);
-          if (uiSend) uiSend({ ...event, chatId });
-        }, currentModel(), { resume, chatId });
-        s.__turnBuf = [];
-        // No session to resume but a transcript on disk: hand it the story.
-        s.__needsReplay = !resume && !!(stored && stored.messages && stored.messages.length);
-        s.start();
-        sessions.set(chatId, s);
-        return s;
-      })().finally(() => starting.delete(chatId)));
-    }
+    starting.set(chatId, openSession(chatId).finally(() => starting.delete(chatId)));
     session = await starting.get(chatId);
   }
   session.lastUsed = Date.now();
   return session;
+}
+
+// Is the API reachable at all? Any answer counts — this only tells "the
+// chat is too heavy for this connection" apart from "there is no internet".
+async function online() {
+  try {
+    await fetch('https://api.anthropic.com/', { method: 'HEAD', signal: AbortSignal.timeout(5000) });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Layer 3. Returns true when it has taken the failed turn over (the caller
+// then says nothing to the page: the chat is still busy, with a notice up).
+function recover(chatId, s, apiError) {
+  const last = s.__last;
+  if (!last || !DROPPED.test(apiError) || (last.step || 0) >= 2) return false;
+  const cwd = process.cwd();
+  const giveUp = (message) => {
+    if (uiSend) {
+      uiSend({ type: 'error', chatId, message: message || plainError(apiError) });
+      uiSend({ type: 'turn_done', chatId, ok: false, subtype: null });
+    }
+    s.__last = null;
+    return s;
+  };
+  const run = (async () => {
+    // No internet at all is not something a lighter chat fixes — say so and
+    // leave the chat exactly as it is.
+    if (!process.env.COPILOT_TEST_DROP_NEXT && !(await online())) {
+      return giveUp('No internet connection right now, so Claude could not be reached. Nothing was lost — send that again once you are back online.');
+    }
+    const stored = chats.getChat(chatId);
+    const heavy = (s.contextTokens || stored?.ctx || 0) >= HEAVY_TOKENS
+      || (stored?.sessionId ? slim.sessionBytes(stored.sessionId, cwd) >= HEAVY_BYTES : false);
+    let next = null;
+    if (!last.step) {
+      last.step = 1;
+      // First: drop this chat's screenshots and PDFs and try the same
+      // session again. Nothing that was said is lost.
+      const light = stored?.sessionId ? await slim.lighten(stored.sessionId, cwd, { minBytes: 64 * 1024 }).catch(() => null) : null;
+      if (light) {
+        if (stored.ownSession === stored.sessionId) slim.discard(stored.sessionId, cwd);
+        chats.update(chatId, { sessionId: light.sessionId, ownSession: light.sessionId });
+        next = {
+          say: 'The connection dropped — this chat had grown too heavy for it. I cleared out its old screenshots and I am picking up where it left off…',
+          text: '[The connection dropped while you were working on my last message. Old screenshots and opened files were cleared from this chat to make it lighter. Look at the page first to see where things stand, then carry on — do not repeat steps that are already done.]\n\n' + last.text,
+        };
+      }
+    }
+    if (!next && heavy) {
+      // Second: a brand-new session, handed the transcript.
+      last.step = 2;
+      const story = chats.transcriptFor(chatId);
+      next = {
+        fresh: true,
+        say: 'Still not getting through, so I am starting this chat fresh from its notes and carrying on…',
+        text: (story
+          ? '[This chat is continuing in a fresh session because the old one grew too big to send. The conversation so far:\n' + story + '\nEnd of the earlier conversation.]\n\n'
+          : '')
+          + '[The connection dropped before you finished answering my last message. Look at the page first to see where things stand, then carry on with it — do not repeat steps that are already done, and do not mention this note.]\n\n' + last.text,
+      };
+    }
+    if (!next) return giveUp();
+    if (uiSend) uiSend({ type: 'notice', chatId, text: next.say });
+    try { s.dispose(); } catch { /* already gone */ }
+    sessions.delete(chatId);
+    const ns = await openSession(chatId, { fresh: !!next.fresh });
+    ns.__needsReplay = false; // the story, if needed, is already in next.text
+    ns.__last = last;
+    ns.lastUsed = Date.now();
+    const ctx = await tabContext(last.tabId);
+    ns.sendMessage(next.text, last.tabId, ctx.tabLabel, ctx.snapshot, last.attachments);
+    return ns;
+  })().catch(() => giveUp());
+  const tracked = run.finally(() => { if (starting.get(chatId) === tracked) starting.delete(chatId); });
+  starting.set(chatId, tracked);
+  return true;
 }
 
 // An idle session still holds a hidden claude process; let long-quiet ones
@@ -267,18 +427,7 @@ wss.on('connection', (ws) => {
     const chatId = msg.chatId || 'default';
 
     if (msg.type === 'chat' && typeof msg.text === 'string' && msg.text.trim()) {
-      let tabLabel = null;
-      let snapshot = null;
-      if (msg.tabId) {
-        try {
-          const tab = (await chrome.listTabs()).find((t) => t.id === msg.tabId);
-          if (tab) tabLabel = `"${tab.title}" — ${tab.url}`;
-          // Attach a fresh page snapshot so Claude can act without a read_page round trip.
-          snapshot = await chrome.readPage(msg.tabId);
-        } catch {
-          // Chrome not reachable; Claude's tools will report it.
-        }
-      }
+      const { tabLabel, snapshot } = await tabContext(msg.tabId);
       // Attachment paths must be files the upload endpoint produced — never
       // an arbitrary path a page script could have slipped into the message.
       const attachments = (Array.isArray(msg.attachments) ? msg.attachments : [])
@@ -300,6 +449,9 @@ wss.on('connection', (ws) => {
       }
       chats.appendMessage(chatId, 'you', msg.text.trim(), attachments);
       chats.setTabId(chatId, msg.tabId || null);
+      // Kept until the turn ends well, so a turn the connection kills can be
+      // sent again by recover().
+      session.__last = { text: msg.text.trim(), tabId: msg.tabId || null, attachments };
       session.sendMessage(text, msg.tabId || null, tabLabel, snapshot, attachments);
     } else if (msg.type === 'interrupt') {
       const stopped = sessions.get(chatId);

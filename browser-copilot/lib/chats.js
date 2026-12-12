@@ -80,6 +80,23 @@ export function setSessionId(chatId, sessionId) {
   fs.writeFileSync(f, JSON.stringify(chat));
 }
 
+// Small facts kept beside the transcript: which saved session the chat is
+// on, whether that session is a lightened copy this app made (ownSession),
+// and how big the conversation was when it last answered (ctx, in tokens).
+export function update(chatId, fields) {
+  const f = fileFor(chatId);
+  if (!f || !fs.existsSync(f)) return;
+  const chat = getChat(chatId);
+  if (!chat) return;
+  let changed = false;
+  for (const [k, v] of Object.entries(fields || {})) {
+    if (v === undefined || chat[k] === v) continue;
+    if (v === null) delete chat[k]; else chat[k] = v;
+    changed = true;
+  }
+  if (changed) fs.writeFileSync(f, JSON.stringify(chat));
+}
+
 // Every file ever attached in this chat, oldest first.
 export function attachmentsOf(chatId) {
   const chat = getChat(chatId);

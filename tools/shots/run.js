@@ -167,7 +167,10 @@ class Devtools {
     const h = Math.min(4000, Math.max(HEIGHT, Math.ceil(contentSize.height)));
     const r = await this.send('Page.captureScreenshot', {
       format: 'png',
-      captureBeyondViewport: true,
+      // Only reach past the window when the page really is taller. Asked to on
+      // a page that fits, Chrome sometimes paints a second copy of the top of
+      // the page into the last stretch of the picture.
+      captureBeyondViewport: h > HEIGHT,
       clip: { x: 0, y: 0, width: WIDTH, height: h, scale: 1 },
     });
     fs.writeFileSync(file, Buffer.from(r.data, 'base64'));
@@ -185,11 +188,45 @@ const SLIDE_PROJECT = "closePanel(false);"
   + "const ds=await Promise.all(ps.map(p=>get('/api/projects/'+p.id)));"
   + "const s=ds.find(d=>d.build_mode==='slides'); const id = s && s.id;";
 
+// The libraries are empty on a fresh database, which photographs nothing of
+// the cards. This fills each one with a few projects of the user's own, some
+// linked to a Canvas assignment, some with writing in — through the app's own
+// endpoints, on the shots server's throwaway database.
+const SEED_LIBRARY = "if(!(await get('/api/documents?kind=doc')).projects.length){"
+  + "const mk=async(kind,title,u)=>{const r=await post('/api/documents',{kind});"
+  + " await post('/api/documents/'+r.id+'/rename',{title});"
+  + " if(u) await post('/api/documents/'+r.id+'/link',{class_id:u.class_id,assignment_id:u.canvas_id,assignment_name:u.name});"
+  + " return r.id;};"
+  + "const upD=(await get('/api/canvas/upcoming?kind=doc')).upcoming||[];"
+  + "const g=await mk('doc','Gatsby and the green light',upD[0]);"
+  + "await post('/api/assignments/'+g+'/draft',{html:'<p>'+'Fitzgerald uses the green light to show a hope that keeps moving further off. '.repeat(16)+'</p><p>'+'Gatsby reaches for it across the bay every single night. '.repeat(12)+'</p><p>'+'By the last page the light means something else entirely. '.repeat(8)+'</p>'});"
+  + "const l=await mk('doc','Enzyme lab write-up',upD[1]);"
+  + "await post('/api/assignments/'+l+'/draft',{html:'<p>'+'The enzyme worked fastest at body temperature and slowed when heated. '.repeat(9)+'</p>'});"
+  + "await mk('doc','Notes for the debate',null);"
+  + "const upS=(await get('/api/canvas/upcoming?kind=slides')).upcoming||[];"
+  + "const d=await mk('slides','The Constitution in five ideas',upS[0]);"
+  + "await post('/api/projects/'+d+'/slides',{slides:["
+  + "{title:'The Constitution in five ideas',bullets:['American Government']},"
+  + "{title:'Separation of powers',bullets:['Three branches, each with its own job','Each one can check the other two'],notes:'Start with Montesquieu.'},"
+  + "{title:'Federalism',bullets:['Power split between nation and states','The Tenth Amendment keeps the rest']},"
+  + "{title:'Popular sovereignty',bullets:['We the People','Power comes from the governed']},"
+  + "{title:'Limited government',bullets:['The Bill of Rights','Rule of law']}]});"
+  + "await mk('slides','Cell organelles review',null);"
+  + "}";
+
+// Opens the user's own slideshow (the one with slides in it).
+const USER_DECK = "closePanel(false);" + SEED_LIBRARY
+  + "const decks=(await get('/api/documents?kind=slides')).projects;"
+  + "const deck=decks.find(x=>x.slide_count>2)||decks[0];";
+
+// Puts a colour scheme on (the shots database is a throwaway).
+const LOOK = (scheme, mode) => `await savePrefs({scheme:'${scheme}',mode:'${mode}',glow:'full'});`;
+
 // Each step sets up the view in the page, then gets photographed. `setup` runs
 // inside the browser and has the app's own state/render to work with.
 const STEPS = [
-  { name: 'documents', setup: "state.view='documents'; await render();" },
-  { name: 'slideshows', setup: "state.view='slideshows'; await render();" },
+  { name: 'documents', setup: LOOK('aurora', 'dark') + SEED_LIBRARY + "state.view='documents'; await render();" },
+  { name: 'slideshows', setup: LOOK('aurora', 'dark') + SEED_LIBRARY + "state.view='slideshows'; await render();" },
   {
     // New document -> the Canvas class/assignment picker + editor.
     name: 'new-document',
@@ -479,7 +516,78 @@ const STEPS = [
   },
   { name: 'api-page', setup: "state.view='api'; await render();" },
   { name: 'admin-page', setup: "state.view='admin'; await render();" },
+  {
+    // A slideshow of the user's own: the picker head, the strip, the big slide.
+    name: 'user-slideshow',
+    setup: USER_DECK + "state.chatOpen=false; state.view='project'; state.projectId=deck.id; await render();"
+      + " await new Promise(r=>setTimeout(r,900));",
+  },
+  {
+    name: 'user-slideshow-chat',
+    setup: USER_DECK + "state.chatOpen=true; state.view='project'; state.projectId=deck.id; await render();"
+      + " await new Promise(r=>setTimeout(r,900));",
+  },
+  {
+    // A document of the user's own with writing in it, Ask Claude open.
+    name: 'user-document',
+    setup: "closePanel(false);" + SEED_LIBRARY
+      + "const docs=(await get('/api/documents?kind=doc')).projects; const d=docs.find(x=>x.words>100)||docs[0];"
+      + "state.chatOpen=true; state.view='work'; state.workId=d.id; await render();"
+      + " await new Promise(r=>setTimeout(r,1800)); state.chatOpen=false;",
+  },
+  { name: 'settings', setup: "closePanel(false);" + LOOK('aurora', 'dark') + "state.view='settings'; await render();" },
+  { name: 'settings-light', setup: "closePanel(false);" + LOOK('aurora', 'light') + "state.view='settings'; await render();" },
 ];
+
+// Every colour scheme, dark and light, on the screens that show the most of
+// it: the library, the writing page and the slideshow. Last, so each step
+// before them runs in the default colours.
+for (const sc of ['aurora', 'serika', 'rose-pine', 'catppuccin', 'nord', 'gruvbox']) {
+  for (const m of ['dark', 'light']) {
+    STEPS.push({ name: `look-${sc}-${m}-documents`, setup: "closePanel(false);" + LOOK(sc, m) + SEED_LIBRARY + "state.view='documents'; await render();" });
+    STEPS.push({
+      name: `look-${sc}-${m}-writing`,
+      setup: "closePanel(false);" + LOOK(sc, m) + SEED_LIBRARY
+        + "const docs=(await get('/api/documents?kind=doc')).projects; const d=docs.find(x=>x.words>100)||docs[0];"
+        + "state.chatOpen=true; state.view='work'; state.workId=d.id; await render();"
+        + " await new Promise(r=>setTimeout(r,1500)); state.chatOpen=false;",
+    });
+    STEPS.push({
+      name: `look-${sc}-${m}-slides`,
+      setup: USER_DECK + LOOK(sc, m) + "state.view='project'; state.projectId=deck.id; await render();"
+        + " await new Promise(r=>setTimeout(r,700));",
+    });
+  }
+}
+// Watermarks has its own colour-coded labels; check they still read in a light
+// scheme. Same text as marks-cleaned.
+STEPS.push({
+  name: 'marks-light',
+  setup: LOOK('catppuccin', 'light') + (STEPS.find((x) => x.name === 'marks-cleaned') || {}).setup,
+});
+// The Copilot tab in a light scheme: the framed app is told the colours in its
+// address, so it should come up matching. (A live copilot only with
+// SHOTS_COPILOT_URL; otherwise this is the not-running state, in those colours.)
+STEPS.push({
+  name: 'copilot-nord-light',
+  setup: "closePanel(false);" + LOOK('nord', 'light') + "state.view='copilot'; await render();"
+    + " await new Promise(r=>setTimeout(r,2500));",
+});
+STEPS.push({ name: 'look-reset', setup: LOOK('aurora', 'dark') + "state.view='documents'; await render();" });
+// The Canvas page when Canvas has stopped accepting the token. Shots run on mock
+// Canvas, which never fails, so the page is handed a connected Canvas whose last
+// check came back 401 (the real one is unchanged; the patch is put back after).
+STEPS.push({
+  name: 'canvas-trouble',
+  setup: "closePanel(false);" + LOOK('aurora', 'dark')
+    + "const realGet = get; get = async (u) => { const r = await realGet(u);"
+    + " if (u === '/api/status') return { ...r, canvas_mode: 'real', last_sync: '2026-09-23T03:11:48.107Z',"
+    + "   sync_error: { message: 'Canvas API 401 on /courses', at: new Date().toISOString() } };"
+    + " if (u === '/api/canvas') return { ...r, connected: true, account_name: 'Sample Student',"
+    + "   base_url: 'https://school.instructure.com', token_hint: 'Ab12' };"
+    + " return r; };"
+    + " await refreshStatus(); state.view='api'; await render(); get = realGet;",
+});
 
 // ---- run -----------------------------------------------------------------
 (async () => {
@@ -548,6 +656,10 @@ const STEPS = [
   if (!target) { chrome.kill(); server.kill(); console.error('the browser never answered'); process.exit(1); }
 
   const dt = await Devtools.connect(target.webSocketDebuggerUrl);
+  // The window size is not the page size: headless Chrome keeps some of the
+  // window for itself, so a 1440x820 window had a ~730px page and every shot
+  // ended in a dark band. Pin the page itself to exactly WIDTH x HEIGHT.
+  await dt.send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
   await dt.send('Page.enable');
   await dt.send('Runtime.enable');
 

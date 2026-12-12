@@ -142,6 +142,9 @@ document._byId.overlay.classList.add('hidden');
 document._byId.panel = new Node('div');
 document._byId['sync-status'] = new Node('div');
 document._byId['sync-btn'] = new Node('button');
+// The dot on the Canvas icon (index.html has it inside the rail button).
+document._byId['rail-ping'] = new Node('i');
+document._byId['rail-ping'].classList.add('hidden');
 // Sidebar bits the installed app reveals; hidden here because the drive server
 // is a dev server (no SLATE_INSTALLED), which is exactly what we assert below.
 document._byId['quit-btn'] = new Node('button');
@@ -150,7 +153,7 @@ document._byId['build-tag'] = new Node('span');
 document._byId['build-tag'].classList.add('hidden');
 document._byId.who = new Node('span');
 document._byId.who.classList.add('hidden');
-document._tabs = ['documents', 'slideshows', 'copilot', 'marks', 'api', 'admin'].map((v) => {
+document._tabs = ['documents', 'slideshows', 'copilot', 'marks', 'api', 'settings', 'admin'].map((v) => {
   const n = new Node('button');
   n.classList.add('tab');
   n.dataset.view = v;
@@ -209,7 +212,7 @@ async function renderView(view, extra = '') {
   check('render is a function', run('typeof render') === 'function');
 
   // -------------------------------------------------------------- each view
-  for (const view of ['documents', 'slideshows', 'copilot', 'marks']) {
+  for (const view of ['documents', 'slideshows', 'copilot', 'marks', 'settings']) {
     section('View: ' + view);
     const errBefore = errors.length;
     await renderView(view);
@@ -859,7 +862,7 @@ async function renderView(view, extra = '') {
   // The work page is in here because the chat launcher wanted a speech-bubble
   // emoji and got a drawn one instead — a rule the list views alone would not
   // have caught.
-  for (const view of ['documents', 'slideshows', 'copilot', 'marks', 'work']) {
+  for (const view of ['documents', 'slideshows', 'copilot', 'marks', 'settings', 'work']) {
     await renderView(view, view === 'work' ? `state.workId = ${textA.id};` : '');
     const bars = nodesIn(appNode()).filter((n) => n._classes().includes('bar') || n.htmlClasses.includes('bar'));
     check(`${view} has no progress bar`, bars.length === 0, String(bars.length));
@@ -891,6 +894,51 @@ async function renderView(view, extra = '') {
   check('connecting with empty boxes shows a plain-English error',
     !!badMsg && badMsg.textContent.length > 10, badMsg ? badMsg.textContent : 'no message');
   check('a failed connect throws no js errors', errors.length === ebApi, errors.slice(ebApi).join(' | '));
+
+  // ------------------------------------------------ canvas stopped answering
+  // A token Canvas no longer accepts — it ran that way on Will's Mac from
+  // September to December 2026 behind a green dot. The drive server is on mock
+  // Canvas, which never fails, so the status and the Canvas settings are
+  // dressed up inside the page as a connected Canvas whose last check came back
+  // 401, and then put back.
+  section('Canvas that stopped answering');
+  {
+    const ebT = errors.length;
+    run(`globalThis.__realGet = get;
+      get = async (u) => {
+        const r = await globalThis.__realGet(u);
+        if (u === '/api/status') return { ...r, canvas_mode: 'real', last_sync: '2026-09-23T03:11:48.107Z',
+          sync_error: { message: 'Canvas API 401 on /courses', at: '2026-12-10T15:00:00.000Z' } };
+        if (u === '/api/canvas') return { ...r, connected: true, account_name: 'Sample Student',
+          base_url: 'https://school.instructure.com', token_hint: 'Ab12' };
+        return r;
+      };`);
+    await run('refreshStatus()');
+    const ping = document._byId['rail-ping'];
+    check('the dot on the Canvas icon turns to a warning', ping._classes().includes('warn'));
+    check('and the sidebar status says Canvas is not answering',
+      /isn.t answering/.test(document._byId['sync-status'].textContent), document._byId['sync-status'].textContent);
+    await renderView('api');
+    const tText = nodesIn(appNode()).map((n) => n.text).join(' | ');
+    check('the Canvas page says Canvas stopped answering', /Canvas stopped answering/.test(tText), tText.slice(0, 200));
+    check('that the token was turned down, and since when',
+      /turned down Slate.s token/.test(tText) && /since September 2\d/.test(tText), tText.slice(0, 400));
+    check('the dot on that page is a warning too',
+      nodesIn(appNode()).some((n) => n._classes().includes('api-dot') && n._classes().includes('warn')));
+    const newTok = nodesIn(appNode()).find((n) => n._classes().includes('api-new-token'));
+    check('there is a box for a new token, and it is masked', !!newTok && newTok.type === 'password');
+    check('a Use this token button', nodesIn(appNode()).some((n) => n.tagName === 'BUTTON' && n.text === 'Use this token'));
+    check('Sync now becomes Try again', nodesIn(appNode()).some((n) => n.tagName === 'BUTTON' && n.text === 'Try again'));
+    check('and it explains where a new token comes from', /New Access Token/.test(tText));
+    await renderView('documents');
+    const libSync = nodesIn(appNode()).find((n) => n._classes().includes('lib-sync'));
+    check('the Documents page says so on its sync line',
+      !!libSync && libSync._classes().includes('warn') && /isn.t answering/.test(libSync.text), libSync ? libSync.text : 'none');
+    run('get = globalThis.__realGet;');
+    await run('refreshStatus()');
+    check('and it all goes back to normal with the status', !ping._classes().includes('warn'));
+    check('no js errors in any of that', errors.length === ebT, errors.slice(ebT).join(' | '));
+  }
 
   // ---------------------------------------------------------------- admin
   // Everything here has to leave the account list exactly as it found it — the
@@ -967,6 +1015,102 @@ async function renderView(view, extra = '') {
   await renderView('admin');
   check('deleting removes them from the list', !/Drive Friend/.test(adminText()));
   check('the owner is still there afterwards', /You/.test(adminText()));
+
+  // ------------------------------------------------------------- settings
+  // Every choice saves to the drive server's own database (never Will's), so
+  // each one is checked twice: on the page and by asking the server.
+  section('Settings page');
+  {
+    const prefsNow = async () => (await (await fetch(BASE + '/api/prefs')).json()).prefs;
+    const ebSet = errors.length;
+    await renderView('settings');
+    const setRoot = appNode();
+    const setText = nodesIn(setRoot).map((n) => n.text).join(' | ');
+    check('Settings has a heading', nodesIn(setRoot).some((n) => n.tagName === 'H1' && /Settings/.test(n.text)));
+    const segBtns = (label) => nodesIn(setRoot).filter((n) => n.tagName === 'BUTTON' && n.text.trim() === label);
+    check('light or dark: Dark, Light and Match my computer are all offered',
+      segBtns('Dark').length === 1 && segBtns('Light').length === 1 && segBtns('Match my computer').length === 1);
+    check('the background glow can be Full, Soft or Off',
+      segBtns('Full').length === 1 && segBtns('Soft').length === 1 && segBtns('Off').length === 1);
+    const themes = JSON.parse(fs.readFileSync(path.join(PROJ, 'public', 'themes.json'), 'utf8'));
+    const tiles = nodesIn(setRoot).filter((n) => n._classes().includes('set-scheme'));
+    check('there is a tile for every colour scheme', tiles.length === themes.schemes.length && tiles.length >= 6,
+      `${tiles.length} tiles, ${themes.schemes.length} schemes`);
+    check('every scheme shows its dark AND its light version',
+      tiles.every((t) => nodesIn(t).filter((n) => n._classes().includes('set-mini')).length === 2));
+    check('the scheme in use is marked', tiles.filter((t) => t._classes().includes('on')).length === 1);
+    check('the Monkeytype themes are credited', /Monkeytype/.test(setText) && /GPL-3\.0/.test(setText));
+
+    await segBtns('Light')[0].onclick(); await settle(500);
+    check('choosing Light saves it', (await prefsNow()).mode === 'light');
+    check('and marks Light as chosen', segBtns('Light')[0]._classes().includes('on') && !segBtns('Dark')[0]._classes().includes('on'));
+    await segBtns('Off')[0].onclick(); await settle(500);
+    check('turning the glow off saves it', (await prefsNow()).glow === 'off');
+
+    const nord = tiles.find((t) => t.dataset.id === 'nord');
+    await nord.onclick({ target: nord }); await settle(500);
+    const afterNord = await prefsNow();
+    check('picking a scheme saves it', afterNord.scheme === 'nord', afterNord.scheme);
+    check('picking a scheme keeps light or dark as it was', afterNord.mode === 'light');
+    check('and moves the mark to it', nord._classes().includes('on')
+      && tiles.filter((t) => t._classes().includes('on')).length === 1);
+
+    // The switches are buttons with their name hidden in an sr-only span.
+    const switches = nodesIn(setRoot).filter((n) => n._classes().includes('set-switch'));
+    check('spell check, Ask Claude and the hourly Canvas check each have a switch', switches.length === 3, String(switches.length));
+    const spell = switches.find((n) => /Spell check/.test(n.text));
+    await spell.onclick(); await settle(500);
+    check('turning spell check off saves it', (await prefsNow()).spellcheck === false);
+    const chatSw = switches.find((n) => /Ask Claude/.test(n.text));
+    await chatSw.onclick(); await settle(500);
+    check('opening Ask Claude by default saves it', (await prefsNow()).chat_open === true);
+    const syncSw = switches.find((n) => /Canvas/.test(n.text));
+    await syncSw.onclick(); await settle(500);
+    check('the hourly Canvas check can be turned off', (await prefsNow()).autosync === false);
+
+    const selects = nodesIn(setRoot).filter((n) => n.tagName === 'SELECT');
+    check('there is a default file type for documents and one for slideshows', selects.length === 2, String(selects.length));
+    selects[0].value = 'pdf'; await selects[0].onchange(); await settle(500);
+    check('a document file type saves', (await prefsNow()).doc_format === 'pdf');
+    await run(`openDownloadPopup('assignment', ${textA.id}, null)`); await settle(900);
+    const startSel = nodesIn(panelNode()).find((n) => n._classes().includes('dl-type') && !n._classes().includes('heading-title'));
+    check('the hand-in then starts on that file type', !!startSel && startSel.value === 'pdf', startSel ? startSel.value : 'no type box');
+    run('closePanel(false)');
+
+    const nameBox = nodesIn(setRoot).find((n) => n.tagName === 'INPUT');
+    nameBox.value = 'Drive Student'; nameBox.oninput(); await settle(1300);
+    check('the name for papers saves after typing stops', (await prefsNow()).student_name === 'Drive Student');
+    check('the settings page threw nothing', errors.length === ebSet, errors.slice(ebSet).join(' | '));
+
+    // ...and they reach the pages that use them.
+    await renderView('work', `state.workId = ${textA.id};`);
+    const surf = nodesIn(appNode()).find((n) => n._classes().includes('editor-surface'));
+    check('with spell check off, the editor does not underline', surf && surf.spellcheck === false);
+    await run(`openProject('doc', ${textA.id})`); await settle(500);
+    check('with Ask Claude set to open, a document opens with it open', run('state.chatOpen') === true);
+
+    // Junk is refused, and nothing it named changes.
+    const junk = await (await fetch(BASE + '/api/prefs', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ mode: 'purple', scheme: '../../etc', glow: 3, nonsense: 1 }),
+    })).json();
+    const afterJunk = await prefsNow();
+    check('the server refuses settings it does not know or values it does not allow',
+      junk.ok === false && ['mode', 'scheme', 'glow', 'nonsense'].every((k) => (junk.ignored || []).includes(k))
+        && afterJunk.mode === 'light' && afterJunk.scheme === 'nord' && afterJunk.glow === 'off', JSON.stringify(junk.ignored));
+
+    // Put every setting back so nothing after this runs in odd colours.
+    await fetch(BASE + '/api/prefs', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ scheme: 'aurora', mode: 'dark', glow: 'full', spellcheck: true, chat_open: false,
+        autosync: true, doc_format: 'docx', slides_format: 'pptx', student_name: '' }),
+    });
+    await run('loadPrefs()');
+    run('state.chatOpen = false;');
+    await renderView('work', `state.workId = ${textA.id};`);
+    const surf2 = nodesIn(appNode()).find((n) => n._classes().includes('editor-surface'));
+    check('with spell check back on, the editor underlines again', surf2 && surf2.spellcheck === true);
+  }
 
   // ------------------------------------------------------------- sync btn
   section('Sidebar');

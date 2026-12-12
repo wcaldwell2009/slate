@@ -1701,18 +1701,69 @@ function listUserProjects(kind) {
   const db = getDb();
   const where = kind === 'slides' ? "build_mode='slides'" : "build_mode<>'slides'";
   const rows = db.prepare(
-    `SELECT a.id, a.title, a.updated_at, a.linked_assignment_name, c.name AS class_name
+    `SELECT a.id, a.title, a.updated_at, a.linked_assignment_name, a.due_at, a.due_date,
+            a.status, a.completed_at, a.draft_text, a.slides_json, c.name AS class_name
        FROM assignments a LEFT JOIN classes c ON c.id=a.class_id
       WHERE a.source='user' AND ${where}
       ORDER BY COALESCE(a.updated_at, '') DESC, a.id DESC`
   ).all();
-  return rows.map((r) => ({
-    id: r.id,
-    title: r.title || (kind === 'slides' ? 'Untitled slideshow' : 'Untitled document'),
-    class_name: r.class_name || null,
-    linked_assignment_name: r.linked_assignment_name || null,
-    updated_at: r.updated_at || null,
-  }));
+  return rows.map((r) => {
+    const text = String(r.draft_text || '').trim();
+    // Words per paragraph (first four), so a card can draw a little page shaped
+    // like the real one. Only the counts leave the server, never the words.
+    const paras = text ? text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : [];
+    const slides = kind === 'slides' ? (parseJson(r.slides_json, []) || []) : [];
+    const first = slides[0] || null;
+    return {
+      id: r.id,
+      title: r.title || (kind === 'slides' ? 'Untitled slideshow' : 'Untitled document'),
+      class_name: r.class_name || null,
+      linked_assignment_name: r.linked_assignment_name || null,
+      updated_at: r.updated_at || null,
+      due_at: r.due_at || null,
+      due_date: r.due_date || null,
+      done: r.status === 'done',
+      words: text ? text.split(/\s+/).filter(Boolean).length : 0,
+      para_words: paras.slice(0, 4).map((p) => p.split(/\s+/).filter(Boolean).length),
+      slide_count: slides.length,
+      first_slide: first ? {
+        title: String(first.title || ''),
+        bullets: Array.isArray(first.bullets) ? first.bullets.map(String).slice(0, 6) : [],
+      } : null,
+    };
+  });
+}
+
+// The next few Canvas assignments that don't have a document or slideshow of
+// their own yet. The home screens offer each as a one-click start: a new
+// project, named after it and linked to it. Slideshow-shaped work for the
+// Slideshows screen, everything else for Documents.
+function upcomingForNew(kind, limit = 4) {
+  const db = getDb();
+  const mode = kind === 'slides' ? "a.build_mode='slides'" : "COALESCE(a.build_mode, '')<>'slides'";
+  const rows = db.prepare(
+    `SELECT a.canvas_assignment_id AS canvas_id, a.title, a.due_at, a.due_date, a.class_id, c.name AS class_name
+       FROM assignments a JOIN classes c ON c.id = a.class_id
+      WHERE COALESCE(a.source, 'canvas') <> 'user' AND a.canvas_assignment_id IS NOT NULL
+        AND ${LIVE_CLASS} AND ${mode} AND a.status = 'todo' AND a.due_date >= ?
+        AND NOT EXISTS (SELECT 1 FROM assignments u
+                         WHERE u.source = 'user' AND u.linked_assignment_id = CAST(a.canvas_assignment_id AS TEXT))
+      ORDER BY a.due_date, COALESCE(a.due_at, '') LIMIT ?`
+  ).all(todayYmd(), Math.max(1, Math.min(8, Number(limit) || 4)));
+  const { splitClassName, shortenSubject } = require('./classNames');
+  return rows.map((r) => {
+    let short = r.class_name || '';
+    try { short = shortenSubject(splitClassName(r.class_name || '').subject || r.class_name || '') || short; } catch { /* keep the full name */ }
+    return {
+      canvas_id: String(r.canvas_id),
+      name: r.title,
+      class_id: r.class_id,
+      class_name: r.class_name || '',
+      class_short: short,
+      due_at: r.due_at || null,
+      due_date: r.due_date || null,
+    };
+  });
 }
 
 function renameProject(id, title) {
@@ -1809,6 +1860,7 @@ function ensureStarterProjects() {
 }
 
 module.exports = {
+  upcomingForNew,
   status,
   todayAssignments, todayPlan, assignmentDetail, completeAssignment, reopenAssignment, addTime,
   submissionPreview, submitToCanvas, aiCheckFor, headingFor, saveHeading,

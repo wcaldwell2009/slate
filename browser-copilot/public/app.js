@@ -11,6 +11,49 @@ let ready = false;
 const chats = new Map(); // chatId -> Chat
 let activeId = null;
 
+/* ================= look ================= */
+// index.html puts the colours on before the first paint (from the URL Slate
+// frames us with, or the last ones saved). When the colours change in
+// Slate's Settings, Slate posts them here and the copilot follows live.
+// Each value is checked on its own; anything that does not pass is ignored.
+const LOOK_CHECKS = {
+  scheme: (v) => typeof v === 'string' && /^[a-z][a-z-]{1,24}$/.test(v),
+  mode: (v) => v === 'dark' || v === 'light',
+  glow: (v) => v === 'full' || v === 'soft' || v === 'off',
+};
+function applyLook(next) {
+  const root = document.documentElement;
+  const look = {};
+  for (const [key, ok] of Object.entries(LOOK_CHECKS)) {
+    if (next && ok(next[key])) root.setAttribute('data-' + key, next[key]);
+    look[key] = root.getAttribute('data-' + key);
+  }
+  try { localStorage.setItem('copilotLook', JSON.stringify(look)); } catch { /* storage blocked */ }
+}
+window.addEventListener('message', (e) => {
+  if (e.source !== window.parent) return; // only the page that frames us
+  const d = e.data;
+  if (d && typeof d === 'object' && d.type === 'slate-look') applyLook(d);
+});
+
+// A line icon from the sprite in index.html. Icons are SVG, never text
+// glyphs (a ✕ or ✓ renders as a grey blob on a coloured pill).
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'ic');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', '#i-' + name);
+  svg.appendChild(use);
+  return svg;
+}
+function srText(text) {
+  const s = document.createElement('span');
+  s.className = 'sr-only';
+  s.textContent = text;
+  return s;
+}
+
 const TOOL_LABELS = {
   read_page: () => 'Reading the page',
   fill_field: (i) => `Filling field ${i.elementId ?? ''} → “${String(i.value ?? '').slice(0, 60)}”`,
@@ -80,8 +123,9 @@ class Chat {
     this.spinEl.hidden = true;
     this.closeEl = document.createElement('button');
     this.closeEl.className = 'x';
-    this.closeEl.textContent = '✕';
+    this.closeEl.appendChild(icon('x'));
     this.closeEl.title = 'Close chat';
+    this.closeEl.setAttribute('aria-label', 'Close chat');
     this.item.append(this.spinEl, this.nameEl, this.closeEl);
     chatList.appendChild(this.item);
 
@@ -175,6 +219,8 @@ class Chat {
   addFileCard(name) {
     const card = document.createElement('div');
     card.className = 'file-card';
+    // the file's type, printed on the little page the card draws (CSS attr())
+    card.dataset.ext = (String(name).match(/\.([a-z0-9]{1,5})$/i) || ['', ''])[1].toUpperCase();
     card.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
     const label = document.createElement('span');
     label.className = 'file-name';
@@ -196,7 +242,8 @@ class Chat {
     if (idx === -1) return;
     const { chip, state } = this.chips.splice(idx, 1)[0];
     state.classList.remove('spinner');
-    state.textContent = ok ? '✓' : '✕';
+    state.textContent = '';
+    state.append(icon(ok ? 'check' : 'x'), srText(ok ? 'Done: ' : 'Failed: '));
     chip.classList.add(ok ? 'ok' : 'fail');
     if (!ok && error) chip.title = error;
   }
@@ -360,8 +407,9 @@ function renderAttachChips() {
     chip.textContent = f.name;
     const x = document.createElement('button');
     x.className = 'x';
-    x.textContent = '✕';
+    x.appendChild(icon('x'));
     x.title = 'Remove';
+    x.setAttribute('aria-label', 'Remove ' + f.name);
     x.onclick = () => { pendingFiles.splice(i, 1); renderAttachChips(); };
     chip.appendChild(x);
     row.appendChild(chip);
@@ -642,11 +690,15 @@ function handleEvent(msg) {
       if (chat.id === activeId) syncFooter();
       break;
 
-    case 'delta':
+    case 'delta': {
+      // Make the bubble FIRST: making it resets streamText, so adding the
+      // text before that threw away the first piece of every reply.
+      const bubble = chat.ensureStreamBubble();
       chat.streamText += msg.text;
-      chat.ensureStreamBubble().textContent = chat.streamText;
+      bubble.textContent = chat.streamText;
       chat.scroll();
       break;
+    }
 
     case 'text': {
       const bubble = chat.ensureStreamBubble();
@@ -667,6 +719,10 @@ function handleEvent(msg) {
       if (msg.ok && msg.file) chat.addFileCard(msg.file);
       break;
 
+    case 'notice': // the server explaining a pause (tidying a long chat, a retry)
+      chat.addMsg('system', msg.text);
+      break;
+
     case 'tab_switched':
       chat.tabId = msg.tabId;
       chat.addMsg('system', `Claude switched to tab: ${msg.title || msg.tabId}`);
@@ -683,9 +739,10 @@ function handleEvent(msg) {
     case 'turn_done':
       chat.endStream();
       chat.setBusy(false);
-      chat.chips.splice(0).forEach(({ state }) => {
+      chat.chips.splice(0).forEach(({ chip, state }) => {
         state.classList.remove('spinner');
-        state.textContent = '·';
+        state.textContent = '';
+        chip.classList.add('cut'); // ended before it reported back (drawn by CSS)
       });
       if (!msg.ok && msg.subtype) chat.addMsg('system error', `Turn ended: ${msg.subtype}`);
       if (chat.id === activeId) { syncFooter(); if (viewMode !== 'tab') input.focus(); }
@@ -779,7 +836,7 @@ async function loadTabs(selectId) {
     if (!res.ok || !res.tabs.length) {
       const opt = document.createElement('option');
       opt.value = '';
-      opt.textContent = res.ok ? 'No tabs open' : 'Chrome not connected';
+      opt.textContent = res.ok ? 'No tabs open' : `${browserName === 'browser' ? 'Browser' : browserName} not connected`;
       tabSelect.appendChild(opt);
       return;
     }

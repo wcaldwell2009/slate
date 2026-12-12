@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slate — The Great Compromise</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25 13.5 13.5"/></symbol>
+  <symbol id="plug" viewBox="0 0 16 16"><path d="M6 2v3M10 2v3M4.5 5h7v2.25a3.5 3.5 0 0 1-7 0zM8 10.75V14"/></symbol>
+  <symbol id="shield" viewBox="0 0 16 16"><path d="M8 1.75 13 3.5v4.1c0 3.1-2.1 5.4-5 6.65-2.9-1.25-5-3.55-5-6.65V3.5z"/></symbol>
+  <symbol id="plus" viewBox="0 0 16 16"><path d="M8 3.25v9.5M3.25 8h9.5"/></symbol>
+  <symbol id="check" viewBox="0 0 16 16"><path d="M3.25 8.5 6.5 11.75l6.25-7.25"/></symbol>
+  <symbol id="arrow-left" viewBox="0 0 16 16"><path d="M13 8H3.25M7 4 3 8l4 4"/></symbol>
+  <symbol id="arrow-up" viewBox="0 0 16 16"><path d="M8 13V3.25M4 7l4-4 4 4"/></symbol>
+  <symbol id="chev" viewBox="0 0 16 16"><path d="M4.25 6.25 8 10l3.75-3.75"/></symbol>
+  <symbol id="chev-up" viewBox="0 0 16 16"><path d="M4.25 9.75 8 6l3.75 3.75"/></symbol>
+  <symbol id="pencil" viewBox="0 0 16 16"><path d="M10.5 2.75 13.25 5.5 5.5 13.25H2.75V10.5zM9 4.25 11.75 7"/></symbol>
+  <symbol id="x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="trash" viewBox="0 0 16 16"><path d="M2.75 4.5h10.5M6.25 4.5V2.75h3.5V4.5M4.25 4.5l.6 8.75h6.3l.6-8.75"/></symbol>
+  <symbol id="k-cmd" viewBox="0 0 12 12"><path d="M7.5 3v6a1.5 1.5 0 1 0 1.5-1.5H3a1.5 1.5 0 1 0 1.5 1.5V3a1.5 1.5 0 1 0-1.5 1.5h6a1.5 1.5 0 1 0-1.5-1.5"/></symbol>
+  <symbol id="k-shift" viewBox="0 0 12 12"><path d="M6 1.75 10.25 6.5H8V10H4V6.5H1.75z"/></symbol>
+  <symbol id="k-return" viewBox="0 0 12 12"><path d="M9.75 2.75V6.5H3M5 4.25 2.75 6.5 5 8.75"/></symbol>
+  <symbol id="k-up" viewBox="0 0 12 12"><path d="M6 9.75V2.5M3 5.25l3-3 3 3"/></symbol>
+  <symbol id="k-down" viewBox="0 0 12 12"><path d="M6 2.25V9.5M3 6.75l3 3 3-3"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="1-documents.html">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#EDEDEF" d="M2 0h12a2 2 0 0 1 2 2v2.5H6v2h10V14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5h10v-2H0V2a2 2 0 0 1 2-2z"/></svg>
+    <span>slate</span>
+  </a>
+  <nav class="tools">
+    <a class="tool" href="1-documents.html">Documents <kbd>1</kbd></a>
+    <a class="tool is-active" href="3-slideshow.html">Slideshows <kbd>2</kbd></a>
+    <a class="tool" href="4-copilot.html">Copilot <kbd>3</kbd></a>
+    <a class="tool" href="#">Watermarks <kbd>4</kbd></a>
+  </nav>
+  <div class="cmd">
+    <div class="cmd-field">
+      <svg class="i i-14"><use href="#search"/></svg>
+      <span>Search or run a command…</span>
+      <kbd><svg class="k"><use href="#k-cmd"/></svg>K</kbd>
+    </div>
+  </div>
+  <div class="util">
+    <span class="sync"><i></i>Canvas synced 2:05 PM</span>
+    <span class="vr"></span>
+    <a class="ubtn" href="#"><svg class="i i-14"><use href="#plug"/></svg>Canvas</a>
+    <a class="ubtn" href="#"><svg class="i i-14"><use href="#shield"/></svg>Admin</a>
+  </div>
+</header>
+
+<main class="work">
+
+  <!-- left: what it is for + the slide list -->
+  <aside class="pane pane-l">
+    <div class="pane-head">
+      <a class="back" href="#"><svg class="i i-14"><use href="#arrow-left"/></svg>Slideshows</a>
+      <div class="right"><kbd>Esc</kbd></div>
+    </div>
+
+    <div class="sec">
+      <div class="label">Properties</div>
+      <dl class="props">
+        <div class="kv"><dt>Class</dt><dd><span class="pick">U.S. Government<svg class="i i-12"><use href="#chev"/></svg></span></dd></div>
+        <div class="kv"><dt>Assignment</dt><dd><span class="pick">Constitutional Convention Presentation<svg class="i i-12"><use href="#chev"/></svg></span></dd></div>
+        <div class="kv"><dt>Due</dt><dd><span class="mono">Thu, Dec 17</span></dd></div>
+      </dl>
+    </div>
+
+    <div class="sec sec-fill">
+      <div class="label">Slides <span class="mono">7</span></div>
+      <ol class="slides">
+        <li class="srow"><span class="num">01</span><span class="mini mini-title"><b>The Great Compromise</b><i style="width:30px"></i></span><span>The Great Compromise</span></li>
+        <li class="srow is-on"><span class="num">02</span><span class="mini"><b>Why they argued</b><i style="width:38px"></i><i style="width:40px"></i><i style="width:37px"></i></span><span>Why they argued</span></li>
+        <li class="srow"><span class="num">03</span><span class="mini"><b>The Virginia Plan</b><i style="width:34px"></i><i style="width:42px"></i><i style="width:28px"></i></span><span>The Virginia Plan</span></li>
+        <li class="srow"><span class="num">04</span><span class="mini"><b>The New Jersey Plan</b><i style="width:40px"></i><i style="width:31px"></i><i style="width:36px"></i></span><span>The New Jersey Plan</span></li>
+        <li class="srow"><span class="num">05</span><span class="mini"><b>How it was settled</b><i style="width:36px"></i><i style="width:44px"></i></span><span>How it was settled</span></li>
+        <li class="srow"><span class="num">06</span><span class="mini"><b>Why it still matters</b><i style="width:42px"></i><i style="width:33px"></i><i style="width:39px"></i></span><span>Why it still matters</span></li>
+        <li class="srow"><span class="num">07</span><span class="mini"><b>Sources</b><i style="width:44px"></i><i style="width:40px"></i><i style="width:42px"></i></span><span>Sources</span></li>
+        <li class="srow srow-add"><svg class="i i-14"><use href="#plus"/></svg><span>Add slide</span><kbd>A</kbd></li>
+      </ol>
+    </div>
+
+    <div class="sec sec-end">
+      <a class="btn btn-primary btn-block" href="#">Make my PowerPoint <kbd><svg class="k"><use href="#k-cmd"/></svg>E</kbd></a>
+      <div class="note">7 slides · plain white · .pptx</div>
+    </div>
+  </aside>
+
+  <!-- centre: the slide as it will export + its three fields -->
+  <section class="pane stage">
+    <div class="pane-head">
+      <span class="where">Slide 2 of 7</span>
+      <div class="right">
+        <span class="ibtn" title="Previous slide"><svg class="i"><use href="#chev-up"/></svg></span>
+        <span class="ibtn" title="Next slide"><svg class="i"><use href="#chev"/></svg></span>
+      </div>
+    </div>
+
+    <div class="deck">
+      <div class="doc-title"><span>The Great Compromise</span><svg class="i i-14"><use href="#pencil"/></svg></div>
+
+      <div class="slide">
+        <h3>Why they argued</h3>
+        <ul>
+          <li>Virginia Plan: seats by population</li>
+          <li>New Jersey Plan: one vote per state</li>
+          <li>Small states feared being outvoted</li>
+        </ul>
+      </div>
+      <div class="slide-cap"><span>Preview · exactly how slide 2 will export</span><span>16:9</span></div>
+
+      <div class="fields">
+        <div class="lab">Title</div>
+        <div class="input">Why they argued</div>
+
+        <div class="lab">Bullets<small>one per line</small></div>
+        <div class="input input-lines">
+          <span class="n">1</span><span>Virginia Plan: seats by population</span>
+          <span class="n">2</span><span>New Jersey Plan: one vote per state</span>
+          <span class="n">3</span><span>Small states feared being outvoted</span>
+        </div>
+
+        <div class="lab">Speaker notes</div>
+        <div class="input">Set up the fight before the fix. Big states wanted power to match their size; small states wanted an equal say.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- right: Ask Claude -->
+  <aside class="pane pane-r">
+    <div class="pane-head">
+      <h2>Ask Claude</h2>
+      <div class="right">
+        <a class="btn btn-quiet" href="#"><svg class="i i-14"><use href="#trash"/></svg>Clear</a>
+        <a class="btn btn-quiet" href="#"><svg class="i i-14"><use href="#x"/></svg>Close</a>
+      </div>
+    </div>
+
+    <div class="thread">
+      <div class="msg msg-you">
+        <span class="who">you</span>
+        <div class="say">put researched bullets on slide 2 about why they disagreed, and cite them</div>
+      </div>
+      <div class="msg msg-claude">
+        <span class="who">claude</span>
+        <div class="say">Added 3 researched bullets to slide 2.</div>
+
+        <div class="receipt">
+          <div class="receipt-line"><svg class="i i-14"><use href="#check"/></svg>Updated bullets on slide 2.</div>
+        </div>
+
+        <div class="receipt sources">
+          <div class="receipt-head"><span><svg class="i i-12"><use href="#chev"/></svg>Sources (3)</span><span class="mono">cited on slide 2</span></div>
+          <ol>
+            <li>
+              <span class="ln">1</span>
+              <div>
+                <div class="src-t">U.S. Senate — A Great Compromise</div>
+                <div class="src-m">senate.gov <span>·</span> backs up slide 2 bullets</div>
+                <div class="src-q">“Small states feared being outvoted”</div>
+              </div>
+            </li>
+            <li>
+              <span class="ln">2</span>
+              <div>
+                <div class="src-t">National Archives — The Virginia Plan (1787)</div>
+                <div class="src-m">archives.gov</div>
+              </div>
+            </li>
+            <li>
+              <span class="ln">3</span>
+              <div>
+                <div class="src-t">Library of Congress — The New Jersey Plan</div>
+                <div class="src-m">loc.gov</div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-box">
+        <div class="ph">Ask about this assignment…</div>
+        <div class="composer-row">
+          <span class="hint"><kbd><svg class="k"><use href="#k-cmd"/></svg><svg class="k"><use href="#k-return"/></svg></kbd> send</span>
+          <a class="send" href="#" title="Send"><svg class="i i-14"><use href="#arrow-up"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</main>
+
+<footer class="status">
+  <div><b>U.S. Government</b><span class="sep">·</span><b>Constitutional Convention Presentation</b><span class="sep">·</span>due in 8 days</div>
+  <div class="keys">
+    <span><kbd><svg class="k"><use href="#k-up"/></svg></kbd><kbd><svg class="k"><use href="#k-down"/></svg></kbd> slide</span>
+    <span><kbd>A</kbd> add slide</span>
+    <span><kbd><svg class="k"><use href="#k-cmd"/></svg>J</kbd> ask Claude</span>
+    <span><kbd><svg class="k"><use href="#k-cmd"/></svg>E</kbd> make PowerPoint</span>
+    <span><kbd><svg class="k"><use href="#k-cmd"/></svg>K</kbd> commands</span>
+  </div>
+</footer>
+
+</body>
+</html>

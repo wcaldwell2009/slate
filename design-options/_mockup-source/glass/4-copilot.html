@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slate — Copilot</title>
+<meta name="viewport" content="width=1440">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- icon set: 24px grid, one stroke weight -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h6.5l5 5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5v5h5"/><path d="M8.75 13h6.5M8.75 16.5h4"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2.2"/><path d="M12 16v3.5M8.5 19.5h7"/><path d="M7.5 8.6h5M7.5 11.8h3"/></symbol>
+  <symbol id="i-copilot" viewBox="0 0 24 24"><path d="M4.5 7.5l4.3 11.4 2-5.1 5.1-2L4.5 7.5z"/><path d="M18 2.8c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c-2.6 3.1-5.5 6.3-5.5 9.9a5.5 5.5 0 0 0 11 0c0-3.6-2.9-6.8-5.5-9.9z"/><path d="M9.4 14a2.7 2.7 0 0 0 2.2 2.5"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-12.9 5.2M4.5 12a7.5 7.5 0 0 1 12.9-5.2"/><path d="M17.6 3.3v3.7h-3.7M6.4 20.7V17h3.7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l6.5 2.6v5.2c0 4.1-2.7 7.6-6.5 9.2-3.8-1.6-6.5-5.1-6.5-9.2V6.1L12 3.5z"/><path d="M9.2 12.2l2 2 3.6-3.9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5.5M6.5 11L12 5.5l5.5 5.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.2"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="M5.5 9l6.5 6.5L18.5 9"/></symbol>
+  <symbol id="i-updown" viewBox="0 0 24 24"><path d="M8.5 9.5L12 6l3.5 3.5M8.5 14.5L12 18l3.5-3.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5c.8 5.2 3.3 7.7 9.5 9.5-6.2 1.8-8.7 4.3-9.5 9.5-.8-5.2-3.3-7.7-9.5-9.5 6.2-1.8 8.7-4.3 9.5-9.5z"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M19 11.4l-6.8 6.8a4.6 4.6 0 0 1-6.5-6.5l7.3-7.3a3.1 3.1 0 0 1 4.4 4.4l-7.2 7.2a1.55 1.55 0 0 1-2.2-2.2l6.6-6.6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 24 24"><path d="M18.9 12.5a7 7 0 1 1-2.1-5.6"/><path d="M17.8 3.6v3.8H14"/></symbol>
+  <symbol id="i-click" viewBox="0 0 24 24"><path d="M10 10l9.5 4-4.2 1.4-1.6 4.3L10 10z"/><path d="M6.2 6.2l1.6 1.6M10.2 3.8v2.3M3.8 10.2h2.3M14.3 5.6l-1.5 1.6M5.6 14.3l1.6-1.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.75 12S6.2 5.75 12 5.75 21.25 12 21.25 12 17.8 18.25 12 18.25 2.75 12 2.75 12z"/><circle cx="12" cy="12" r="2.9"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M13.5 4.5h6v6M19.5 4.5l-8 8"/><path d="M17.5 14v4a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V8A1.5 1.5 0 0 1 6 6.5h4"/></symbol>
+  <symbol id="i-wing" viewBox="0 0 24 24"><path d="M4 16l8-7.5 8 7.5"/><path d="M8 16.5l4-3.7 4 3.7"/></symbol>
+  <symbol id="i-prompt" viewBox="0 0 24 24"><path d="M5.5 8l4.5 4-4.5 4M12.5 17h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9.5 7h9.5M9.5 12h9.5M9.5 17h9.5"/><path d="M5 7h.01M5 12h.01M5 17h.01" stroke-width="2.6"/></symbol>
+</svg>
+
+<div class="app">
+
+  <header class="top">
+    <a class="capsule brand glass" href="1-documents.html">
+      <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+        <defs>
+          <linearGradient id="mk-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AA6FF"/><stop offset="1" stop-color="#0A6CFF"/></linearGradient>
+          <linearGradient id="mk-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1EAFF"/><stop offset="1" stop-color="#FFD9C6"/></linearGradient>
+        </defs>
+        <rect x="2" y="2" width="17" height="17" rx="5.5" fill="url(#mk-a)"/>
+        <rect x="9" y="9" width="17" height="17" rx="5.5" fill="url(#mk-b)" fill-opacity=".86" stroke="#fff" stroke-width="1"/>
+      </svg>
+      <span class="word">Slate</span>
+    </a>
+    <div class="capsule working glass">
+      <span class="wlabel">Working on</span>
+      <span class="tabpick">
+        <span class="fav eagle"><svg class="i"><use href="#i-wing"/></svg></span>
+        <b>Eagle Scholars Application</b><span class="dash">—</span><span class="dom">apply.eaglescholars.org</span>
+        <svg class="i"><use href="#i-chev-down"/></svg>
+      </span>
+    </div>
+    <span class="spacer"></span>
+    <div class="capsule status glass">
+      <svg class="i sm"><use href="#i-sync"/></svg>
+      <span>Canvas synced <b>2:05 PM</b></span>
+    </div>
+  </header>
+
+  <main class="stage copilot">
+
+    <!-- saved chats -->
+    <aside class="sheet chats glass thin">
+      <div class="chats-head">
+        <b>Chats</b>
+        <button class="ghost newchat"><svg class="i"><use href="#i-plus"/></svg>New chat</button>
+      </div>
+      <a class="chat on" href="#">
+        <span class="fav eagle"><svg class="i"><use href="#i-wing"/></svg></span>
+        <span class="ct"><b>Scholarship application</b><span class="sub"><span>apply.eaglescholars.org</span><time>Now</time></span></span>
+      </a>
+      <a class="chat" href="#">
+        <span class="fav lab"><svg class="i"><use href="#i-prompt"/></svg></span>
+        <span class="ct"><b>Find the Secrets lab</b><span class="sub"><span>Virtual lab desktop</span><time>Yesterday</time></span></span>
+      </a>
+      <a class="chat" href="#">
+        <span class="fav capp"><svg class="i"><use href="#i-list"/></svg></span>
+        <span class="ct"><b>Common App activities list</b><span class="sub"><span>commonapp.org</span><time>Dec 6</time></span></span>
+      </a>
+
+      <p class="eyebrow sect">In this chat</p>
+      <div class="group files">
+        <div class="frow"><span class="ftype pdf sm">PDF</span><span class="fn"><b>Will Caldwell Resume.pdf</b><span>You attached</span></span></div>
+        <div class="frow"><span class="ftype md sm">MD</span><span class="fn"><b>Scholarship form - what I filled in.md</b><span>Copilot made</span></span></div>
+      </div>
+
+      <div class="chats-foot">
+        <p class="eyebrow">Copilot</p>
+        <div class="group">
+          <div class="row"><span class="k">Model</span><span class="picker"><svg class="i fill spk"><use href="#i-spark"/></svg>Sonnet<svg class="i"><use href="#i-updown"/></svg></span></div>
+          <div class="row"><span class="k">Browser</span><span class="v conn"><span class="live-dot"></span>Opera connected</span></div>
+        </div>
+        <p class="foot-note">Opus, Sonnet or Haiku. A new model starts with your next chat.</p>
+      </div>
+    </aside>
+
+    <!-- the conversation -->
+    <section class="sheet convo glass thin">
+      <div class="convo-head">
+        <div class="who"><span class="spark"><svg class="i cp"><use href="#i-copilot"/></svg></span>Scholarship application</div>
+        <nav class="seg" aria-label="View">
+          <a class="on" href="#">Chat</a><a href="#">Tab</a><a href="#">Documents</a>
+        </nav>
+      </div>
+
+      <div class="thread">
+        <div class="turn">
+          <div class="attach"><span class="ftype pdf sm">PDF</span><span><b>Will Caldwell Resume.pdf</b><small>Attached</small></span></div>
+          <div class="msg me">fill in this scholarship form with my info from the resume I attached</div>
+        </div>
+
+        <div class="steps">
+          <div class="step"><span class="ok"><svg class="i"><use href="#i-check"/></svg></span><code>Read</code>Will Caldwell Resume.pdf<span class="st">Done</span></div>
+          <div class="step"><span class="ok"><svg class="i"><use href="#i-check"/></svg></span><code>read_page</code><span class="st">Done</span></div>
+          <div class="step"><span class="ok"><svg class="i"><use href="#i-check"/></svg></span><code>fill_many</code>— 9 fields<span class="st">Done</span></div>
+          <div class="step"><span class="ok"><svg class="i"><use href="#i-check"/></svg></span><code>screenshot</code><span class="st">Done</span></div>
+        </div>
+
+        <div class="msg ai">Filled 9 fields from your resume: name, school, GPA, graduation year, activities and the two short answers. I left <b class="key">Submit</b> for you. The essay box still needs your own words.</div>
+
+        <div class="msg me">save a list of what you filled in</div>
+
+        <div class="steps">
+          <div class="step"><span class="ok"><svg class="i"><use href="#i-check"/></svg></span><code>save_document</code><span class="st">Done</span></div>
+        </div>
+
+        <div class="msg ai with-card">
+          Saved.
+          <div class="filecard">
+            <span class="ftype md">MD</span>
+            <span class="fn"><b>Scholarship form - what I filled in.md</b><span>In your Copilot documents</span></span>
+            <span class="pill"><svg class="i"><use href="#i-eye"/></svg>Preview</span>
+            <span class="pill blue"><svg class="i"><use href="#i-open"/></svg>Open</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer clipped">
+        <button class="clip" aria-label="Attach a file"><svg class="i"><use href="#i-clip"/></svg></button>
+        <span class="ph">Message Copilot…</span>
+        <button class="send" aria-label="Send"><svg class="i"><use href="#i-arrow-up"/></svg></button>
+      </div>
+    </section>
+
+    <!-- live view of the pinned tab -->
+    <aside class="live">
+      <div class="window glass">
+        <div class="wbar">
+          <span class="wnav"><span><svg class="i"><use href="#i-chev-left"/></svg></span><span class="off"><svg class="i"><use href="#i-chev-right"/></svg></span><span><svg class="i"><use href="#i-reload"/></svg></span></span>
+          <span class="addr"><svg class="i"><use href="#i-lock"/></svg>apply.eaglescholars.org</span>
+          <span class="livetag"><span class="live-dot"></span>Live</span>
+        </div>
+
+        <div class="site">
+          <div class="site-top">
+            <span class="site-logo"><svg class="i"><use href="#i-wing"/></svg></span>
+            <b>Eagle Scholars</b>
+            <span class="sx">Save and exit</span>
+          </div>
+          <div class="site-body">
+            <p class="site-kick">Scholarship application</p>
+            <h4>Tell us about yourself</h4>
+            <p class="site-sub">Section 1 of 3 · About you</p>
+            <div class="site-steps"><i class="on"></i><i></i><i></i></div>
+            <div class="form">
+              <label class="f full"><span>Full name</span><em>William Caldwell</em></label>
+              <label class="f full"><span>School</span><em>Lakeview High School</em></label>
+              <label class="f"><span>GPA</span><em>4.0</em></label>
+              <label class="f"><span>Graduation year</span><em>2027</em></label>
+              <label class="f full"><span>Activities</span><em>Varsity soccer, Yearbook editor, Cyber club</em></label>
+              <label class="f full"><span>Personal essay</span><em class="empty">Write your essay here</em></label>
+            </div>
+            <div class="site-actions">
+              <span class="site-submit" role="button">Submit application</span>
+              <span class="draft">Save draft</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wcap">
+          <svg class="i"><use href="#i-click"/></svg><span><b>Live view</b> · click the page to use it</span>
+          <span class="legend"><i></i>Filled by Copilot</span>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <nav class="dockbar" aria-label="Tools">
+    <div class="dock glass">
+      <a href="1-documents.html"><svg class="i"><use href="#i-doc"/></svg>Documents</a>
+      <a href="3-slideshow.html"><svg class="i"><use href="#i-slides"/></svg>Slideshows</a>
+      <a class="on" href="4-copilot.html"><svg class="i"><use href="#i-copilot"/></svg>Copilot</a>
+      <a href="#"><svg class="i"><use href="#i-drop"/></svg>Watermarks</a>
+      <span class="sep"></span>
+      <a class="util" href="#"><svg class="i"><use href="#i-sync"/></svg>Canvas<span class="badge"></span></a>
+      <a class="util" href="#"><svg class="i"><use href="#i-shield"/></svg>Admin</a>
+    </div>
+  </nav>
+
+</div>
+</body>
+</html>

@@ -19,6 +19,7 @@
     "drive:loop": "node tools/drive/run.js --loop",
     "build:installer": "node tools/installer/build.js",
     "push": "node tools/installer/push.js",
-    "shots": "node tools/shots/run.js"
+    "shots": "node tools/shots/run.js",
+    "themes": "node tools/themes/build.js"
   }
 }

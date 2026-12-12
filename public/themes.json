@@ -1,0 +1,353 @@
+{
+  "default": "aurora",
+  "schemes": [
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "source": "Slate",
+      "blurb": "Violet, pink and orange light on a night sky. The look Slate was built in.",
+      "modes": {
+        "dark": {
+          "bg": [
+            "#0B0A14",
+            "#100E1E"
+          ],
+          "card": "#23222C",
+          "ink": "#F4F2FF",
+          "ink2": "#B6B1CC",
+          "ink3": "#8D88A6",
+          "accent": "#A78BFA",
+          "accent2": "#22D3EE",
+          "warm": "#FB923C",
+          "grad": [
+            "#8B5CF6",
+            "#D541EB",
+            "#E94597",
+            "#E67F23"
+          ],
+          "onGrad": "#FFFFFF",
+          "glow": [
+            "rgba(124, 58, 237, 0.34)",
+            "rgba(219, 39, 119, 0.2)",
+            "rgba(34, 211, 238, 0.13)"
+          ]
+        },
+        "light": {
+          "bg": [
+            "#F7F4FB",
+            "#EFEAF7"
+          ],
+          "card": "#FCFBFD",
+          "ink": "#1C1830",
+          "ink2": "#4E4867",
+          "ink3": "#6B6585",
+          "accent": "#7C3AED",
+          "accent2": "#0891B2",
+          "warm": "#EA580C",
+          "grad": [
+            "#8B5CF6",
+            "#D541EB",
+            "#E94597",
+            "#E67F23"
+          ],
+          "onGrad": "#FFFFFF",
+          "glow": [
+            "rgba(139, 92, 246, 0.22)",
+            "rgba(236, 72, 153, 0.14)",
+            "rgba(34, 211, 238, 0.12)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "serika",
+      "name": "Serika",
+      "source": "Monkeytype: serika dark / serika",
+      "blurb": "Monkeytype’s own look: warm charcoal and golden yellow.",
+      "modes": {
+        "dark": {
+          "bg": [
+            "#323437",
+            "#2C2E31"
+          ],
+          "card": "#454749",
+          "ink": "#E1E0D4",
+          "ink2": "#C0BFB5",
+          "ink3": "#B3B5B9",
+          "accent": "#E2B714",
+          "accent2": "#D1D0C5",
+          "warm": "#E2B714",
+          "grad": [
+            "#D4A90E",
+            "#E2B714",
+            "#ECC43A",
+            "#F2D064"
+          ],
+          "onGrad": "#17191A",
+          "glow": [
+            "rgba(226, 183, 20, 0.15)",
+            "rgba(176, 141, 18, 0.1)",
+            "rgba(209, 208, 197, 0.05)"
+          ]
+        },
+        "light": {
+          "bg": [
+            "#E1E1E3",
+            "#D8D9DD"
+          ],
+          "card": "#F4F4F4",
+          "ink": "#323437",
+          "ink2": "#4E5054",
+          "ink3": "#6A6E73",
+          "accent": "#E2B714",
+          "accent2": "#646669",
+          "warm": "#C79A00",
+          "grad": [
+            "#D4A90E",
+            "#E2B714",
+            "#ECC43A",
+            "#F2D064"
+          ],
+          "onGrad": "#222426",
+          "glow": [
+            "rgba(226, 183, 20, 0.3)",
+            "rgba(242, 208, 100, 0.18)",
+            "rgba(170, 174, 179, 0.22)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rose-pine",
+      "name": "Rosé Pine",
+      "source": "Monkeytype: rose pine / rose pine dawn",
+      "blurb": "Soft foam, iris and rose on deep purple, with a warm dawn for daytime.",
+      "modes": {
+        "dark": {
+          "bg": [
+            "#1F1D27",
+            "#191724"
+          ],
+          "card": "#34323C",
+          "ink": "#E0DEF4",
+          "ink2": "#A4A0BE",
+          "ink3": "#9C98B6",
+          "accent": "#9CCFD8",
+          "accent2": "#C4A7E7",
+          "warm": "#F6C177",
+          "grad": [
+            "#9CCFD8",
+            "#C4A7E7",
+            "#EBBCBA",
+            "#F6C177"
+          ],
+          "onGrad": "#0C0B11",
+          "glow": [
+            "rgba(196, 167, 231, 0.24)",
+            "rgba(235, 111, 146, 0.14)",
+            "rgba(156, 207, 216, 0.12)"
+          ]
+        },
+        "light": {
+          "bg": [
+            "#FAF4ED",
+            "#F2E9E1"
+          ],
+          "card": "#FDFBF8",
+          "ink": "#555077",
+          "ink2": "#6B6784",
+          "ink3": "#746F81",
+          "accent": "#56949F",
+          "accent2": "#907AA9",
+          "warm": "#EA9D34",
+          "grad": [
+            "#286983",
+            "#52909B",
+            "#907AA9",
+            "#B4637A"
+          ],
+          "onGrad": "#FFFFFF",
+          "glow": [
+            "rgba(144, 122, 169, 0.18)",
+            "rgba(215, 130, 126, 0.16)",
+            "rgba(86, 148, 159, 0.14)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "catppuccin",
+      "name": "Catppuccin",
+      "source": "Monkeytype: catppuccin (Mocha) · light is Catppuccin Latte",
+      "blurb": "Cosy pastels: mauve, pink and peach on Mocha, and Latte for the day.",
+      "modes": {
+        "dark": {
+          "bg": [
+            "#1E1E2E",
+            "#181825"
+          ],
+          "card": "#333343",
+          "ink": "#CDD6F4",
+          "ink2": "#A6ADC8",
+          "ink3": "#959BB5",
+          "accent": "#CBA6F7",
+          "accent2": "#89DCEB",
+          "warm": "#FAB387",
+          "grad": [
+            "#CBA6F7",
+            "#F5C2E7",
+            "#FAB387",
+            "#F9E2AF"
+          ],
+          "onGrad": "#0C0C15",
+          "glow": [
+            "rgba(203, 166, 247, 0.22)",
+            "rgba(245, 194, 231, 0.12)",
+            "rgba(137, 220, 235, 0.1)"
+          ]
+        },
+        "light": {
+          "bg": [
+            "#EFF1F5",
+            "#E6E9EF"
+          ],
+          "card": "#F9FAFB",
+          "ink": "#4C4F69",
+          "ink2": "#5C5F77",
+          "ink3": "#6C6F85",
+          "accent": "#8839EF",
+          "accent2": "#04A5E5",
+          "warm": "#FE640B",
+          "grad": [
+            "#8839EF",
+            "#CE5DB1",
+            "#E65800",
+            "#D8880F"
+          ],
+          "onGrad": "#FFFFFF",
+          "glow": [
+            "rgba(136, 57, 239, 0.16)",
+            "rgba(234, 118, 203, 0.12)",
+            "rgba(4, 165, 229, 0.1)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nord",
+      "name": "Nord",
+      "source": "Monkeytype: nord / nord light",
+      "blurb": "Cool arctic blues and frost. Calm and easy on the eyes.",
+      "modes": {
+        "dark": {
+          "bg": [
+            "#242933",
+            "#2A303B"
+          ],
+          "card": "#393D47",
+          "ink": "#D8DEE9",
+          "ink2": "#B2BACA",
+          "ink3": "#9FA8B8",
+          "accent": "#88C0D0",
+          "accent2": "#A3BE8C",
+          "warm": "#D08770",
+          "grad": [
+            "#8FBCBB",
+            "#88C0D0",
+            "#81A1C1",
+            "#B48EAD"
+          ],
+          "onGrad": "#0F1218",
+          "glow": [
+            "rgba(94, 129, 172, 0.26)",
+            "rgba(180, 142, 173, 0.12)",
+            "rgba(136, 192, 208, 0.12)"
+          ]
+        },
+        "light": {
+          "bg": [
+            "#ECEFF4",
+            "#E5E9F0"
+          ],
+          "card": "#F8F9FB",
+          "ink": "#2E3440",
+          "ink2": "#4C566A",
+          "ink3": "#65728C",
+          "accent": "#5E81AC",
+          "accent2": "#A3BE8C",
+          "warm": "#D08770",
+          "grad": [
+            "#8FBCBB",
+            "#88C0D0",
+            "#81A1C1",
+            "#B48EAD"
+          ],
+          "onGrad": "#1F242D",
+          "glow": [
+            "rgba(136, 192, 208, 0.26)",
+            "rgba(180, 142, 173, 0.12)",
+            "rgba(129, 161, 193, 0.18)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gruvbox",
+      "name": "Gruvbox",
+      "source": "Monkeytype: gruvbox dark / gruvbox light",
+      "blurb": "Retro and warm: amber and orange on earthy brown, cream paper in light mode.",
+      "modes": {
+        "dark": {
+          "bg": [
+            "#282828",
+            "#1D2021"
+          ],
+          "card": "#3D3C3B",
+          "ink": "#EBDBB2",
+          "ink2": "#BDAE93",
+          "ink3": "#B3A48F",
+          "accent": "#D79921",
+          "accent2": "#8EC07C",
+          "warm": "#FE8019",
+          "grad": [
+            "#FABD2F",
+            "#D79921",
+            "#FE8019",
+            "#FB4934"
+          ],
+          "onGrad": "#121212",
+          "glow": [
+            "rgba(215, 153, 33, 0.18)",
+            "rgba(254, 128, 25, 0.1)",
+            "rgba(142, 192, 124, 0.07)"
+          ]
+        },
+        "light": {
+          "bg": [
+            "#FBF1C7",
+            "#F2E5BC"
+          ],
+          "card": "#FDFAEA",
+          "ink": "#3C3836",
+          "ink2": "#504945",
+          "ink3": "#7B6E63",
+          "accent": "#689D6A",
+          "accent2": "#427B58",
+          "warm": "#D65D0E",
+          "grad": [
+            "#427B58",
+            "#79740E",
+            "#B57614",
+            "#AF3A03"
+          ],
+          "onGrad": "#FFFFFF",
+          "glow": [
+            "rgba(215, 153, 33, 0.2)",
+            "rgba(104, 157, 106, 0.16)",
+            "rgba(214, 93, 14, 0.1)"
+          ]
+        }
+      }
+    }
+  ]
+}

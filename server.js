@@ -4,6 +4,10 @@
 // Nothing is exposed to the internet — it binds to 127.0.0.1 only.
 
 require('./src/load-env');
+// Opened from the Desktop icon, Slate gets Finder's bare PATH, which has no
+// `claude` on it — so every hidden Claude call failed. Put Claude Code's folder
+// back on PATH before anything is spawned. See src/claudePath.js.
+require('./src/claudePath').addClaudeToPath();
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -30,6 +34,8 @@ const MIME = {
   '.gif': 'image/gif',
   '.webp': 'image/webp',
   '.json': 'application/json; charset=utf-8',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 function sendJson(res, code, obj, headers = {}) {
@@ -94,7 +100,9 @@ async function handleApi(req, res, pathname, query) {
       users.endSession(token);
       return sendJson(res, 200, { ok: true }, sessionCookie(null));
     }
-    if (method === 'GET' && pathname === '/api/status') return sendJson(res, 200, api.status());
+    if (method === 'GET' && pathname === '/api/status') {
+      return sendJson(res, 200, { ...api.status(), sync_error: lastSyncError });
+    }
 
     // Everything past here needs a signed-in person, once anyone can sign in.
     if (users.loginRequired() && !me) {
@@ -355,7 +363,18 @@ async function handleApi(req, res, pathname, query) {
       const r = await require('./src/copilot').start();
       return sendJson(res, 200, r);
     }
+    // Settings (round 78): colour scheme, light/dark, glow and the rest. The
+    // whitelist lives in src/prefs.js; anything it doesn't know is ignored.
+    if (pathname === '/api/prefs' && method === 'GET') {
+      return sendJson(res, 200, { prefs: require('./src/prefs').all() });
+    }
+    if (pathname === '/api/prefs' && method === 'POST') {
+      return sendJson(res, 200, require('./src/prefs').save(body));
+    }
     // user-made projects (documents + slideshows)
+    if (pathname === '/api/canvas/upcoming' && method === 'GET') {
+      return sendJson(res, 200, { upcoming: api.upcomingForNew(query.kind === 'slides' ? 'slides' : 'doc') });
+    }
     if (pathname === '/api/documents' && method === 'GET') {
       const kind = query.kind === 'slides' ? 'slides' : 'doc';
       return sendJson(res, 200, { projects: api.listUserProjects(kind) });
@@ -381,7 +400,11 @@ async function handleApi(req, res, pathname, query) {
 
     if (pathname === '/api/canvas' && method === 'GET') return sendJson(res, 200, api.canvasSettings());
     if (pathname === '/api/canvas' && method === 'POST') {
-      return sendJson(res, 200, await api.connectCanvas(body));
+      const r = await api.connectCanvas(body);
+      // A token that checks out clears the old trouble; if its first sync then
+      // fails, that failure is the new trouble.
+      if (r && r.ok) lastSyncError = r.error ? { message: String(r.error), at: new Date().toISOString() } : null;
+      return sendJson(res, 200, r);
     }
     // Optional GPTZero check. The key is stored server side and only its last
     // four characters are ever sent back to the page.
@@ -393,6 +416,7 @@ async function handleApi(req, res, pathname, query) {
       return sendJson(res, 200, r);
     }
     if (pathname === '/api/canvas/disconnect' && method === 'POST') {
+      lastSyncError = null; // no Canvas, nothing failing
       return sendJson(res, 200, api.disconnectCanvas());
     }
 
@@ -446,9 +470,19 @@ const server = http.createServer((req, res) => {
 // land on top of each other and both write the same rows; whoever asks second
 // just waits for the one already running and gets its answer.
 let inFlight = null;
+// What the last failed sync said, until a good one clears it. Kept in memory
+// only: it is there so the page can say "Canvas turned Slate's token down"
+// instead of showing a green dot over a sync that has failed for months (it
+// had, from 2026-09-23, with a 401 nobody could see).
+let lastSyncError = null;
 function runSync(opts) {
   if (inFlight) return inFlight;
-  inFlight = sync(opts || { log: () => {} }).finally(() => { inFlight = null; });
+  inFlight = sync(opts || { log: () => {} })
+    .then((counts) => { lastSyncError = null; return counts; }, (err) => {
+      lastSyncError = { message: String((err && err.message) || err), at: new Date().toISOString() };
+      throw err;
+    })
+    .finally(() => { inFlight = null; });
   return inFlight;
 }
 
@@ -460,15 +494,23 @@ const SYNC_EVERY_MS = Number(process.env.SLATE_SYNC_EVERY_MS) || 60 * 60 * 1000;
 function startAutoSync() {
   if (process.env.SLATE_NO_AUTOSYNC === '1') return; // tests + the drive harness
   console.log(`Checking Canvas every ${Math.round(SYNC_EVERY_MS / 60000)} min while Slate is open.`);
-  const timer = setInterval(() => {
+  const check = (why) => {
+    // Settings can switch the hourly check off. Read every time, so flipping
+    // it takes effect on the next tick without a restart.
+    if (!require('./src/prefs').read('autosync')) return;
     runSync({ log: () => {} })
-      .then((c) => { if (c && c.connected !== false) console.log('[hourly sync] done', JSON.stringify(c)); })
+      .then((c) => { if (c && c.connected !== false) console.log(`[${why} sync] done`, JSON.stringify(c)); })
       // A sync that fails is not worth crashing over — the next one is an hour
-      // away and the button still works.
-      .catch((err) => console.error('[hourly sync] failed:', err.message));
-  }, SYNC_EVERY_MS);
+      // away and the button still works. lastSyncError tells the page.
+      .catch((err) => console.error(`[${why} sync] failed:`, err.message));
+  };
+  const timer = setInterval(() => check('hourly'), SYNC_EVERY_MS);
   // Don't hold the process open just for the timer.
   if (timer.unref) timer.unref();
+  // One check a few seconds after opening, so new work is there straight away
+  // and a token Canvas has stopped accepting shows up now, not an hour from now.
+  const first = setTimeout(() => check('opening'), 5000);
+  if (first.unref) first.unref();
 }
 
 // Make sure the DB exists and is seeded on first run.

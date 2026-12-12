@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slate — The Great Compromise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="tool-slides">
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 16h5"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v4M8 20h8"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 4l14 6.5-6 2-2.2 6z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-chev-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="M13.5 7l3.5 3.5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v10M7.5 10l4.5 4.5 4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10.5L6 20v-4H4z"/></symbol>
+</svg>
+
+<div class="app">
+
+  <header class="top">
+    <a class="brand" href="1-documents.html" aria-label="Slate">SLATE<i></i></a>
+
+    <nav class="tabs" aria-label="Tools">
+      <a class="tab tab-docs" href="1-documents.html"><svg class="i"><use href="#i-doc"/></svg>Documents</a>
+      <a class="tab tab-slides is-active" href="3-slideshow.html"><svg class="i"><use href="#i-slides"/></svg>Slideshows</a>
+      <a class="tab tab-copilot" href="4-copilot.html"><svg class="i"><use href="#i-cursor"/></svg>Copilot</a>
+      <a class="tab tab-marks" href="#"><svg class="i"><use href="#i-drop"/></svg>Watermarks</a>
+    </nav>
+
+    <div class="utils">
+      <span class="sync"><span class="tick"><svg class="i"><use href="#i-check"/></svg></span>Canvas synced 2:05 PM</span>
+      <a class="util" href="#"><svg class="i"><use href="#i-link"/></svg>Canvas</a>
+      <a class="util" href="#"><svg class="i"><use href="#i-sliders"/></svg>Admin</a>
+    </div>
+  </header>
+
+  <main class="sheet">
+
+    <div class="band">
+      <a class="back" href="#"><svg class="i"><use href="#i-arrow-l"/></svg>Slideshows</a>
+
+      <div class="open-head">
+        <div class="open-for">
+          <span class="picker has-class c-sky">U.S. Government<svg class="i"><use href="#i-chev"/></svg></span>
+          <svg class="i"><use href="#i-arrow-r"/></svg>
+          <span class="picker">Constitutional Convention Presentation<svg class="i"><use href="#i-chev"/></svg></span>
+          <span class="stamp"><svg class="i"><use href="#i-clock"/></svg>Due Thu, Dec 17</span>
+        </div>
+        <div class="open-title">
+          <h1>The Great Compromise</h1>
+          <span class="edit" title="Rename"><svg class="i"><use href="#i-pencil"/></svg></span>
+        </div>
+      </div>
+
+      <div class="band-right">
+        <a class="btn btn-primary btn-make" href="#"><span class="tile"><svg class="i"><use href="#i-save"/></svg></span>Make my PowerPoint</a>
+      </div>
+    </div>
+
+    <div class="body slide-body">
+
+      <div class="deck">
+
+        <div class="strip" aria-label="Slides">
+          <a class="thumb" href="#" title="Slide 1">
+            <span class="slide-frame"><span class="slide-art is-cover"><span class="s-title">The Great Compromise</span><span class="s-sub">U.S. Government · Will Caldwell</span></span></span>
+            <span class="num">1</span>
+          </a>
+          <a class="thumb is-on" href="#" title="Slide 2">
+            <span class="slide-frame"><span class="slide-art"><span class="s-title">Why they argued</span><ul class="s-bullets"><li>Virginia Plan: seats by population</li><li>New Jersey Plan: one vote per state</li><li>Small states feared being outvoted</li></ul></span></span>
+            <span class="num">2</span>
+          </a>
+          <a class="thumb" href="#" title="Slide 3">
+            <span class="slide-frame"><span class="slide-art"><span class="s-title">The Virginia Plan</span></span></span>
+            <span class="num">3</span>
+          </a>
+          <a class="thumb" href="#" title="Slide 4">
+            <span class="slide-frame"><span class="slide-art"><span class="s-title">The New Jersey Plan</span></span></span>
+            <span class="num">4</span>
+          </a>
+          <a class="thumb" href="#" title="Slide 5">
+            <span class="slide-frame"><span class="slide-art"><span class="s-title">How it was settled</span></span></span>
+            <span class="num">5</span>
+          </a>
+          <a class="thumb" href="#" title="Slide 6">
+            <span class="slide-frame"><span class="slide-art"><span class="s-title">Why it still matters</span></span></span>
+            <span class="num">6</span>
+          </a>
+          <a class="thumb" href="#" title="Slide 7">
+            <span class="slide-frame"><span class="slide-art"><span class="s-title">Sources</span></span></span>
+            <span class="num">7</span>
+          </a>
+          <a class="thumb-add" href="#"><svg class="i"><use href="#i-plus"/></svg>Add slide</a>
+        </div>
+
+        <div class="deck-main">
+
+          <div class="fields">
+            <div class="field f-title">
+              <div class="field-top"><span class="field-tab">Title</span><span class="field-hint">Slide 2</span></div>
+              <div class="field-box">Why they argued</div>
+            </div>
+            <div class="field f-bullets">
+              <div class="field-top"><span class="field-tab">Bullets</span><span class="field-hint">One per line</span></div>
+              <ol class="field-box">
+                <li><i>1</i><span>Virginia Plan: seats by population</span></li>
+                <li><i>2</i><span>New Jersey Plan: one vote per state</span></li>
+                <li><i>3</i><span>Small states feared being outvoted</span></li>
+                <li class="is-empty"><i>4</i><span></span></li>
+                <li class="is-empty"><i>5</i><span></span></li>
+              </ol>
+            </div>
+            <div class="field f-notes">
+              <div class="field-top"><span class="field-tab">Speaker notes</span><span class="field-hint">Only you see these</span></div>
+              <div class="field-box">Set up the fight before the fix. Big states wanted power to match their size; small states wanted an equal say.</div>
+            </div>
+          </div>
+
+          <section class="stage">
+            <div class="stage-head"><b>Preview</b><span>Slide 2 of 7</span><span class="right">Exactly as it will export</span></div>
+            <div class="stage-area">
+              <div class="slide-frame"><div class="slide-art"><div class="s-title">Why they argued</div><ul class="s-bullets"><li>Virginia Plan: seats by population</li><li>New Jersey Plan: one vote per state</li><li>Small states feared being outvoted</li></ul></div></div>
+            </div>
+            <div class="stage-foot">
+              <span>Plain white, 16:9</span>
+              <span class="pager"><a href="#" title="Previous slide"><svg class="i"><use href="#i-arrow-l"/></svg></a><b>2 / 7</b><a href="#" title="Next slide"><svg class="i"><use href="#i-arrow-r"/></svg></a></span>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <aside class="claude">
+        <header class="claude-head">
+          <h2><svg class="i"><use href="#i-chat"/></svg>Ask Claude</h2>
+          <div class="claude-tools">
+            <a class="mini" href="#">Clear</a>
+            <a class="mini" href="#"><svg class="i"><use href="#i-x"/></svg>Close</a>
+          </div>
+        </header>
+
+        <div class="feed">
+          <p class="msg me">put researched bullets on slide 2 about why they disagreed, and cite them</p>
+          <p class="msg ai">Added 3 researched bullets to slide 2.</p>
+          <div class="receipt">
+            <ul>
+              <li><span class="tickbox"><svg class="i"><use href="#i-check"/></svg></span>Updated bullets on slide 2.</li>
+            </ul>
+          </div>
+          <div class="sources">
+            <h3>Sources (3)<svg class="i"><use href="#i-chev-up"/></svg></h3>
+            <ol>
+              <li><span class="n">1</span><div><b>U.S. Senate — A Great Compromise</b> · <span class="dom">senate.gov</span><br><span class="backs">Backs up slide 2 bullets</span><q>Small states feared being outvoted</q></div></li>
+              <li><span class="n">2</span><div><b>National Archives — The Virginia Plan (1787)</b> · <span class="dom">archives.gov</span></div></li>
+              <li><span class="n">3</span><div><b>Library of Congress — The New Jersey Plan</b> · <span class="dom">loc.gov</span></div></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="composer">
+          <span class="composer-field">Ask about this assignment…</span>
+          <a class="send" href="#" title="Send"><svg class="i"><use href="#i-send"/></svg></a>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

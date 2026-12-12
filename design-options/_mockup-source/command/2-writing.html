@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slate — The American Dream, Revisited</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25 13.5 13.5"/></symbol>
+  <symbol id="plug" viewBox="0 0 16 16"><path d="M6 2v3M10 2v3M4.5 5h7v2.25a3.5 3.5 0 0 1-7 0zM8 10.75V14"/></symbol>
+  <symbol id="shield" viewBox="0 0 16 16"><path d="M8 1.75 13 3.5v4.1c0 3.1-2.1 5.4-5 6.65-2.9-1.25-5-3.55-5-6.65V3.5z"/></symbol>
+  <symbol id="check" viewBox="0 0 16 16"><path d="M3.25 8.5 6.5 11.75l6.25-7.25"/></symbol>
+  <symbol id="arrow-left" viewBox="0 0 16 16"><path d="M13 8H3.25M7 4 3 8l4 4"/></symbol>
+  <symbol id="arrow-up" viewBox="0 0 16 16"><path d="M8 13V3.25M4 7l4-4 4 4"/></symbol>
+  <symbol id="chev" viewBox="0 0 16 16"><path d="M4.25 6.25 8 10l3.75-3.75"/></symbol>
+  <symbol id="pencil" viewBox="0 0 16 16"><path d="M10.5 2.75 13.25 5.5 5.5 13.25H2.75V10.5zM9 4.25 11.75 7"/></symbol>
+  <symbol id="x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="trash" viewBox="0 0 16 16"><path d="M2.75 4.5h10.5M6.25 4.5V2.75h3.5V4.5M4.25 4.5l.6 8.75h6.3l.6-8.75"/></symbol>
+  <symbol id="desktop" viewBox="0 0 16 16"><rect x="2" y="2.75" width="12" height="8" rx="1"/><path d="M5.75 13.5h4.5M8 10.75v2.75"/></symbol>
+  <symbol id="upload" viewBox="0 0 16 16"><path d="M8 10.25V2.5M5 5.5l3-3 3 3M2.75 10.25v3h10.5v-3"/></symbol>
+  <symbol id="al-left" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h7M2.5 12h9.5"/></symbol>
+  <symbol id="al-center" viewBox="0 0 16 16"><path d="M2.5 4h11M4.5 8h7M3.25 12h9.5"/></symbol>
+  <symbol id="al-right" viewBox="0 0 16 16"><path d="M2.5 4h11M6.5 8h7M4 12h9.5"/></symbol>
+  <symbol id="ul" viewBox="0 0 16 16"><path d="M6.5 4h7M6.5 8h7M6.5 12h7"/><path d="M2.75 4h.5M2.75 8h.5M2.75 12h.5" stroke-width="2"/></symbol>
+  <symbol id="ol" viewBox="0 0 16 16"><path d="M7 4h6.5M7 8h6.5M7 12h6.5"/><path d="M2.5 3.1 3.4 2.5v3M2.4 10.1c.1-.9 1.7-.9 1.7.1 0 .9-1.7 1.3-1.8 2.3h1.9" stroke-width="1.1"/></symbol>
+  <symbol id="clearfmt" viewBox="0 0 16 16"><path d="M3 3.25h8.5M7.25 3.25v9.25M10.75 10.25l3 3M13.75 10.25l-3 3"/></symbol>
+  <symbol id="st-progress" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 3.6a3.4 3.4 0 0 1 0 6.8z" fill="currentColor"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="1-documents.html">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#EDEDEF" d="M2 0h12a2 2 0 0 1 2 2v2.5H6v2h10V14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5h10v-2H0V2a2 2 0 0 1 2-2z"/></svg>
+    <span>slate</span>
+  </a>
+  <nav class="tools">
+    <a class="tool is-active" href="1-documents.html">Documents <kbd>1</kbd></a>
+    <a class="tool" href="3-slideshow.html">Slideshows <kbd>2</kbd></a>
+    <a class="tool" href="4-copilot.html">Copilot <kbd>3</kbd></a>
+    <a class="tool" href="#">Watermarks <kbd>4</kbd></a>
+  </nav>
+  <div class="cmd">
+    <div class="cmd-field">
+      <svg class="i i-14"><use href="#search"/></svg>
+      <span>Search or run a command…</span>
+      <kbd>⌘K</kbd>
+    </div>
+  </div>
+  <div class="util">
+    <span class="sync"><i></i>Canvas synced 2:05 PM</span>
+    <span class="vr"></span>
+    <a class="ubtn" href="#"><svg class="i i-14"><use href="#plug"/></svg>Canvas</a>
+    <a class="ubtn" href="#"><svg class="i i-14"><use href="#shield"/></svg>Admin</a>
+  </div>
+</header>
+
+<main class="work">
+
+  <!-- left: what it is for -->
+  <aside class="pane pane-l">
+    <div class="pane-head">
+      <a class="back" href="1-documents.html"><svg class="i i-14"><use href="#arrow-left"/></svg>Documents</a>
+      <div class="right"><kbd>Esc</kbd></div>
+    </div>
+
+    <div class="sec">
+      <div class="label">Properties</div>
+      <dl class="props">
+        <div class="kv"><dt>Class</dt><dd><span class="pick">English IV<svg class="i i-12"><use href="#chev"/></svg></span></dd></div>
+        <div class="kv"><dt>Assignment</dt><dd><span class="pick">Gatsby Argument Essay<svg class="i i-12"><use href="#chev"/></svg></span></dd></div>
+        <div class="kv"><dt>Due</dt><dd><span class="mono">Fri, Dec 11 at 11:59 PM</span></dd></div>
+        <div class="kv"><dt>Status</dt><dd><svg class="st st-progress"><use href="#st-progress"/></svg>In progress</dd></div>
+      </dl>
+    </div>
+
+    <div class="sec">
+      <div class="label">Instructions <span class="mono">from Canvas</span></div>
+      <ul class="checks">
+        <li><span class="box"></span><span>Argue whether the American Dream is still achievable today.</span></li>
+        <li><span class="box"></span><span>Use at least three quotes from <em>The Great Gatsby</em>.</span></li>
+        <li><span class="box"></span><span>MLA format, 2–3 pages, Times New Roman 12.</span></li>
+        <li><span class="box"></span><span>Submit as a Word file on Canvas.</span></li>
+      </ul>
+    </div>
+
+    <div class="sec sec-end">
+      <div class="label">Hand in</div>
+      <div class="opt is-on">
+        <svg class="i i-14"><use href="#desktop"/></svg>
+        <span class="opt-t">Save to Desktop</span>
+        <span class="mono">Word file</span>
+      </div>
+      <div class="opt">
+        <svg class="i i-14"><use href="#upload"/></svg>
+        <span class="opt-t">Submit to Canvas</span>
+        <span class="mono">English IV</span>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="#">Hand in <kbd>⌘⇧↵</kbd></a>
+        <a class="btn" href="#">Mark complete</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- centre: the focus-mode editor -->
+  <section class="pane editor">
+    <div class="pane-head">
+      <div class="toolbar">
+        <span class="sel sel-font">Times New Roman<svg class="i i-12"><use href="#chev"/></svg></span>
+        <span class="sel sel-size">12<svg class="i i-12"><use href="#chev"/></svg></span>
+        <span class="tb-sep"></span>
+        <span class="tb" title="Bold">B</span>
+        <span class="tb tb-i" title="Italic">I</span>
+        <span class="tb tb-u" title="Underline">U</span>
+        <span class="tb-sep"></span>
+        <span class="tb is-on" title="Align left"><svg class="i"><use href="#al-left"/></svg></span>
+        <span class="tb" title="Centre"><svg class="i"><use href="#al-center"/></svg></span>
+        <span class="tb" title="Align right"><svg class="i"><use href="#al-right"/></svg></span>
+        <span class="tb-sep"></span>
+        <span class="tb" title="Bullets"><svg class="i"><use href="#ul"/></svg></span>
+        <span class="tb" title="Numbered list"><svg class="i"><use href="#ol"/></svg></span>
+        <span class="tb-sep"></span>
+        <span class="tb" title="Clear formatting"><svg class="i"><use href="#clearfmt"/></svg></span>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="doc-title"><span>The American Dream, Revisited</span><svg class="i i-14"><use href="#pencil"/></svg></div>
+      <div class="prose">
+        <p>The American Dream is still achievable, but it has quietly become a race with staggered starting lines. In <em>The Great Gatsby</em>, F. Scott Fitzgerald shows a country that promises anyone can rise, and then shows how much of that rise depends on where a person began. Nearly a century later, the promise sounds the same and the starting lines are even farther apart.</p>
+        <p>Gatsby believes in “the green light, the orgastic future that year by year recedes before us.” He treats the dream as something effort alone can reach. Yet every door he opens was first unlocked by money, and the people born behind those doors, like Tom and Daisy, never have to run at all.</p>
+        <p>Today the same pattern shows up in the cost of college and housing. A student who works two jobs and a student whose tuition is already paid may want exactly the same future, but they are not running the same race.<span class="caret"></span></p>
+      </div>
+      <div class="pagebreak">page 2</div>
+    </div>
+
+    <div class="edstatus">
+      <svg class="i i-12"><use href="#check"/></svg>
+      <span>Saved just now</span><span class="sep">·</span><span>612 words</span><span class="sep">·</span><span>about 2.1 pages in Word</span>
+    </div>
+  </section>
+
+  <!-- right: Ask Claude -->
+  <aside class="pane pane-r">
+    <div class="pane-head">
+      <h2>Ask Claude</h2>
+      <div class="right">
+        <a class="btn btn-quiet" href="#"><svg class="i i-14"><use href="#trash"/></svg>Clear</a>
+        <a class="btn btn-quiet" href="#"><svg class="i i-14"><use href="#x"/></svg>Close</a>
+      </div>
+    </div>
+
+    <div class="thread">
+      <div class="msg msg-you">
+        <span class="who">you</span>
+        <div class="say">is my thesis clear?</div>
+      </div>
+      <div class="msg msg-claude">
+        <span class="who">claude</span>
+        <div class="say">Yes. “A race with staggered starting lines” is a clear, arguable claim. Say why the lines are staggered in the same sentence and it gets stronger.</div>
+      </div>
+      <div class="msg msg-you">
+        <span class="who">you</span>
+        <div class="say">fix the grammar in paragraph 2</div>
+      </div>
+      <div class="msg msg-claude">
+        <span class="who">claude</span>
+        <div class="say">
+          Fixed 2 things in paragraph 2.
+          <div class="receipt">
+            <div class="receipt-head"><span>What changed</span><span class="mono">paragraph 2</span></div>
+            <div class="diff"><span class="ln">1</span><del>recieds</del><span class="arr">→</span><ins>recedes</ins></div>
+            <div class="diff"><span class="ln">2</span><del>never has</del><span class="arr">→</span><ins>never have</ins></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-box">
+        <div class="ph">Ask about this assignment…</div>
+        <div class="composer-row">
+          <span class="hint"><kbd>⌘↵</kbd> send</span>
+          <a class="send" href="#" title="Send"><svg class="i i-14"><use href="#arrow-up"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</main>
+
+<footer class="status">
+  <div><b>English IV</b><span class="sep">·</span><b>Gatsby Argument Essay</b><span class="sep">·</span>due in 2 days</div>
+  <div class="keys">
+    <span><kbd>⌘J</kbd> ask Claude</span>
+    <span><kbd>⌘⇧↵</kbd> hand in</span>
+    <span><kbd>Esc</kbd> documents</span>
+    <span><kbd>⌘K</kbd> commands</span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot — Slate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.6l3.2 3.2L13 4.8"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 16 16"><path d="M10 4L6 8l4 4"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2h5l3 3v9H4z"/><path d="M9 2v3h3"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 16 16"><path d="M12.6 7.3 7.4 12.5a3 3 0 0 1-4.2-4.2l5.5-5.5a2 2 0 0 1 2.8 2.8L6.2 10.9a1 1 0 0 1-1.4-1.4l4.6-4.6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.8"/></symbol>
+  <symbol id="i-open" viewBox="0 0 16 16"><path d="M9 3h4v4M13 3L7.5 8.5M11 9.5V13H3V5h3.5"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5V5h-2.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.8l5 1.8v4.2c0 3-2.1 5.2-5 6.4-2.9-1.2-5-3.4-5-6.4V3.6z"/><path d="M5.6 7.8l1.7 1.8 3.2-3.6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></symbol>
+</svg>
+
+<header class="masthead">
+  <div class="masthead__left">
+    <a class="wordmark" href="1-documents.html" aria-label="Slate">Slate<i></i></a>
+    <span class="masthead__date">Wednesday, December 9</span>
+  </div>
+  <nav class="masthead__nav">
+    <a href="1-documents.html">Documents</a>
+    <a href="3-slideshow.html">Slideshows</a>
+    <a class="is-active" href="4-copilot.html">Copilot</a>
+    <a href="#">Watermarks</a>
+  </nav>
+  <div class="masthead__util">
+    <span class="sync"><svg class="i i--s"><use href="#i-check"/></svg>Canvas synced 2:05 PM</span>
+    <span class="bar"></span>
+    <a href="#">Canvas</a>
+    <a href="#">Admin</a>
+  </div>
+</header>
+
+<main class="desk desk--copilot">
+
+  <!-- saved chats -->
+  <aside class="pane chats">
+    <div class="pane__head">
+      <span class="caps">Chats</span>
+      <button class="linkcaps"><svg class="i i--s"><use href="#i-plus"/></svg>New chat</button>
+    </div>
+    <div class="pane__body">
+      <ol>
+        <li><a class="chat is-on" href="#"><span class="chat__title">Scholarship application</span><span class="chat__meta">Today</span></a></li>
+        <li><a class="chat" href="#"><span class="chat__title">Find the Secrets lab</span><span class="chat__meta">Monday</span></a></li>
+        <li><a class="chat" href="#"><span class="chat__title">Common App activities list</span><span class="chat__meta">Dec 3</span></a></li>
+      </ol>
+
+      <div class="field field--files">
+        <div class="field__label"><span class="caps">In this chat</span></div>
+        <ul class="filelist">
+          <li><svg class="i i--m"><use href="#i-clip"/></svg><span><b>Will Caldwell Resume.pdf</b><small>Attached by you</small></span></li>
+          <li><svg class="i i--m"><use href="#i-file"/></svg><span><b>Scholarship form - what I filled in.md</b><small>Made by Claude</small></span></li>
+        </ul>
+      </div>
+
+      <div class="foot-status"><svg class="i i--s"><use href="#i-check"/></svg>Opera connected</div>
+    </div>
+  </aside>
+
+  <!-- the transcript -->
+  <section class="pane talk">
+    <div class="pane__head">
+      <h2 class="talk__title">Scholarship application</h2>
+      <nav class="views">
+        <a class="is-on" href="#">Chat</a>
+        <a href="#">Tab</a>
+        <a href="#">Documents</a>
+      </nav>
+    </div>
+
+    <div class="thread thread--wide">
+      <div class="q">
+        <span class="who">You</span>
+        <p>fill in this scholarship form with my info from the resume I attached</p>
+        <span class="attach"><svg class="i i--m"><use href="#i-clip"/></svg>Will Caldwell Resume.pdf</span>
+      </div>
+
+      <div class="a">
+        <span class="who">Claude</span>
+        <ol class="steps">
+          <li><svg class="i i--s"><use href="#i-check"/></svg>Read Will Caldwell Resume.pdf</li>
+          <li><svg class="i i--s"><use href="#i-check"/></svg>read_page</li>
+          <li><svg class="i i--s"><use href="#i-check"/></svg>fill_many — 9 fields</li>
+          <li><svg class="i i--s"><use href="#i-check"/></svg>screenshot</li>
+        </ol>
+        <p>Filled 9 fields from your resume: name, school, GPA, graduation year, activities and the two short answers. I left <strong>Submit</strong> for you. The essay box still needs your own words.</p>
+      </div>
+
+      <div class="q">
+        <span class="who">You</span>
+        <p>save a list of what you filled in</p>
+      </div>
+
+      <div class="a">
+        <span class="who">Claude</span>
+        <ol class="steps">
+          <li><svg class="i i--s"><use href="#i-check"/></svg>save_document</li>
+        </ol>
+        <p>Saved.</p>
+        <div class="filecard">
+          <svg class="i"><use href="#i-file"/></svg>
+          <div>
+            <b>Scholarship form - what I filled in.md</b>
+            <small class="caps">Markdown &middot; made by Claude</small>
+          </div>
+          <div class="filecard__actions">
+            <button class="textbtn"><span>Preview</span></button>
+            <button class="textbtn"><span>Open</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer composer--copilot">
+      <button class="clip" aria-label="Attach a file"><svg class="i"><use href="#i-clip"/></svg></button>
+      <span class="composer__field">Message Copilot&hellip;</span>
+      <span class="model">Sonnet<svg class="i i--s"><use href="#i-chev"/></svg></span>
+      <button class="send" aria-label="Send"><svg class="i"><use href="#i-send"/></svg></button>
+    </div>
+  </section>
+
+  <!-- live view of the pinned tab -->
+  <aside class="pane live">
+    <div class="pane__head">
+      <span class="caps">Working on</span>
+      <span class="picker picker--inline picker--tab"><span>Eagle Scholars Application <em>— apply.eaglescholars.org</em></span><svg class="i i--m"><use href="#i-chev"/></svg></span>
+    </div>
+
+    <div class="live__body">
+      <div class="browser">
+        <div class="browser__bar">
+          <svg class="i i--m"><use href="#i-chev-l"/></svg>
+          <svg class="i i--m"><use href="#i-chev-r"/></svg>
+          <svg class="i i--m"><use href="#i-reload"/></svg>
+          <div class="browser__addr"><svg class="i i--s"><use href="#i-lock"/></svg>apply.eaglescholars.org</div>
+        </div>
+
+        <div class="webpage">
+          <div class="web__top">
+            <span class="web__logo"><svg class="i"><use href="#i-shield"/></svg>Eagle Scholars</span>
+            <small>Scholarship application</small>
+          </div>
+          <div class="web__main">
+            <h4>Eagle Scholars Application</h4>
+            <p>Tell us about yourself. Fields marked * are required.</p>
+
+            <div class="web__field"><label>Full name *</label><div class="web__input">William Caldwell</div></div>
+            <div class="web__field"><label>School *</label><div class="web__input">Lakeview High School</div></div>
+            <div class="web__row">
+              <div class="web__field"><label>GPA *</label><div class="web__input">4.0</div></div>
+              <div class="web__field"><label>Graduation year *</label><div class="web__input">2027</div></div>
+            </div>
+            <div class="web__field"><label>Activities</label><div class="web__input">Varsity soccer, Yearbook editor, Cyber club</div></div>
+
+            <span class="web__submit">Submit application</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="live__cap">
+        <span class="livedot"></span><span class="caps">Live view</span>
+        <em>This is the real tab. You can click and type in it.</em>
+      </div>
+    </div>
+  </aside>
+
+</main>
+
+</body>
+</html>

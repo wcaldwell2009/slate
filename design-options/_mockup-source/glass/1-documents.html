@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slate — Documents</title>
+<meta name="viewport" content="width=1440">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- icon set: 24px grid, one stroke weight -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h6.5l5 5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5v5h5"/><path d="M8.75 13h6.5M8.75 16.5h4"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2.2"/><path d="M12 16v3.5M8.5 19.5h7"/><path d="M7.5 8.6h5M7.5 11.8h3"/></symbol>
+  <symbol id="i-copilot" viewBox="0 0 24 24"><path d="M4.5 7.5l4.3 11.4 2-5.1 5.1-2L4.5 7.5z"/><path d="M18 2.8c.3 1.9 1.1 2.7 3 3-1.9.3-2.7 1.1-3 3-.3-1.9-1.1-2.7-3-3 1.9-.3 2.7-1.1 3-3z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c-2.6 3.1-5.5 6.3-5.5 9.9a5.5 5.5 0 0 0 11 0c0-3.6-2.9-6.8-5.5-9.9z"/><path d="M9.4 14a2.7 2.7 0 0 0 2.2 2.5"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-12.9 5.2M4.5 12a7.5 7.5 0 0 1 12.9-5.2"/><path d="M17.6 3.3v3.7h-3.7M6.4 20.7V17h3.7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l6.5 2.6v5.2c0 4.1-2.7 7.6-6.5 9.2-3.8-1.6-6.5-5.1-6.5-9.2V6.1L12 3.5z"/><path d="M9.2 12.2l2 2 3.6-3.9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.2"/></symbol>
+</svg>
+
+<div class="app">
+
+  <header class="top">
+    <a class="capsule brand glass" href="1-documents.html">
+      <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+        <defs>
+          <linearGradient id="mk-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5AA6FF"/><stop offset="1" stop-color="#0A6CFF"/></linearGradient>
+          <linearGradient id="mk-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1EAFF"/><stop offset="1" stop-color="#FFD9C6"/></linearGradient>
+        </defs>
+        <rect x="2" y="2" width="17" height="17" rx="5.5" fill="url(#mk-a)"/>
+        <rect x="9" y="9" width="17" height="17" rx="5.5" fill="url(#mk-b)" fill-opacity=".86" stroke="#fff" stroke-width="1"/>
+      </svg>
+      <span class="word">Slate</span>
+    </a>
+    <span class="spacer"></span>
+    <div class="capsule status glass">
+      <svg class="i sm"><use href="#i-sync"/></svg>
+      <span>Canvas synced <b>2:05 PM</b></span>
+    </div>
+    <button class="btn primary"><svg class="i sm"><use href="#i-plus"/></svg>New document</button>
+  </header>
+
+  <main class="stage docs">
+    <div class="docs-head">
+      <div>
+        <p class="eyebrow">Wednesday, December 9</p>
+        <h1>Documents</h1>
+      </div>
+      <p class="count">6 documents, newest first</p>
+    </div>
+
+    <div class="grid">
+
+      <article class="tile glass thin">
+        <div class="tile-top">
+          <div class="pages">
+            <div class="mp"><i style="width:40%"></i><i style="width:30%"></i><i style="width:26%"></i><i style="width:34%"></i><i class="t" style="width:48%"></i><div class="tx" style="--n:6;--cut:36%"></div><div class="tx" style="--n:5;--cut:56%"></div><div class="tx" style="--n:4;--cut:0%"></div></div>
+            <div class="mp"><div class="tx" style="--n:3;--cut:62%"></div><div class="tx" style="--n:6;--cut:30%"></div><div class="tx" style="--n:6;--cut:48%"></div><div class="tx" style="--n:5;--cut:0%"></div></div>
+            <div class="mp"><div class="tx" style="--n:2;--cut:54%"></div></div>
+          </div>
+          <span class="chip progress"><span class="pip"></span>In progress</span>
+        </div>
+        <h2>The American Dream, Revisited</h2>
+        <p class="tile-for"><span class="cls"><span class="cdot" style="--c:#0A6CFF"></span>English IV</span><svg class="i"><use href="#i-arrow-right"/></svg><span>Gatsby Argument Essay</span></p>
+        <dl class="tile-meta">
+          <div><dt>Due</dt><dd>Fri, Dec 11 · 11:59 PM</dd></div>
+          <div><dt>Size</dt><dd>612 words · 2.1 pages</dd></div>
+          <div><dt>Last edited</dt><dd>2 hours ago</dd></div>
+        </dl>
+      </article>
+
+      <article class="tile glass thin">
+        <div class="tile-top">
+          <div class="pages">
+            <div class="mp"><i style="width:40%"></i><i style="width:36%"></i><i style="width:44%"></i><i style="width:34%"></i><i class="t" style="width:42%"></i><div class="tx" style="--n:4;--cut:40%"></div><div class="fig"><svg viewBox="0 0 76 25" preserveAspectRatio="none"><path d="M3 19l8-3 7 2 8-8 7 4 8-9 8 6 7-4 8 3 8-6"/></svg></div><div class="tx" style="--n:5;--cut:0%"></div></div>
+            <div class="mp"><div class="tx" style="--n:4;--cut:50%"></div></div>
+          </div>
+          <span class="chip progress"><span class="pip"></span>In progress</span>
+        </div>
+        <h2>Lab 3.2.2 Write-up</h2>
+        <p class="tile-for"><span class="cls"><span class="cdot" style="--c:#7B5BFF"></span>AP Cybersecurity</span><svg class="i"><use href="#i-arrow-right"/></svg><span>Baseline Network Traffic</span></p>
+        <dl class="tile-meta">
+          <div><dt>Due</dt><dd>Mon, Dec 14 · 8:00 AM</dd></div>
+          <div><dt>Size</dt><dd>348 words · 1.2 pages</dd></div>
+          <div><dt>Last edited</dt><dd>Yesterday</dd></div>
+        </dl>
+      </article>
+
+      <article class="tile glass thin">
+        <div class="tile-top">
+          <div class="pages">
+            <div class="mp"><i style="width:40%"></i><i style="width:32%"></i><i style="width:24%"></i><i style="width:34%"></i><i class="t" style="width:52%"></i><div class="tx" style="--n:5;--cut:30%"></div><div class="tx" style="--n:6;--cut:50%"></div><div class="tx" style="--n:4;--cut:0%"></div></div>
+            <div class="mp"><div class="tx" style="--n:4;--cut:45%"></div><div class="tx" style="--n:7;--cut:25%"></div><div class="tx" style="--n:5;--cut:60%"></div><div class="tx" style="--n:4;--cut:0%"></div></div>
+            <div class="mp"><div class="tx" style="--n:3;--cut:40%"></div><div class="tx" style="--n:6;--cut:55%"></div><div class="tx" style="--n:6;--cut:30%"></div><div class="tx" style="--n:4;--cut:64%"></div></div>
+          </div>
+          <span class="chip done"><svg class="i"><use href="#i-check"/></svg>Handed in</span>
+        </div>
+        <h2>Secular Ethics Reflection</h2>
+        <p class="tile-for"><span class="cls"><span class="cdot" style="--c:#FF9152"></span>Bible 12</span><svg class="i"><use href="#i-arrow-right"/></svg><span>Ethics Reflection Paper</span></p>
+        <dl class="tile-meta">
+          <div><dt>Due</dt><dd>Wed, Dec 16 · 11:59 PM</dd></div>
+          <div><dt>Size</dt><dd>905 words · 3.0 pages</dd></div>
+          <div><dt>Last edited</dt><dd>Dec 7</dd></div>
+        </dl>
+      </article>
+
+      <article class="tile glass thin">
+        <div class="tile-top">
+          <div class="pages">
+            <div class="mp"><i style="width:40%"></i><i style="width:34%"></i><i style="width:38%"></i><i style="width:34%"></i><i class="t" style="width:56%"></i><div class="tx" style="--n:3;--cut:34%"></div><div class="tx" style="--n:2;--cut:58%"></div></div>
+          </div>
+          <span class="chip progress"><span class="pip"></span>In progress</span>
+        </div>
+        <h2>Unit 4 Project Explanation</h2>
+        <p class="tile-for"><span class="cls"><span class="cdot" style="--c:#EE5FA0"></span>AP Pre-Calculus</span><svg class="i"><use href="#i-arrow-right"/></svg><span>Unit 4 Project: Modeling</span></p>
+        <dl class="tile-meta">
+          <div><dt>Due</dt><dd>Fri, Dec 18 · 3:00 PM</dd></div>
+          <div><dt>Size</dt><dd>120 words · 0.4 pages</dd></div>
+          <div><dt>Last edited</dt><dd>Dec 5</dd></div>
+        </dl>
+      </article>
+
+      <article class="tile glass thin">
+        <div class="tile-top">
+          <div class="pages">
+            <div class="mp blank"></div>
+          </div>
+          <span class="chip idle"><span class="pip"></span>Not started</span>
+        </div>
+        <h2>Federalist No. 10 Response</h2>
+        <p class="tile-for"><span class="cls"><span class="cdot" style="--c:#2B9FE6"></span>U.S. Government</span><svg class="i"><use href="#i-arrow-right"/></svg><span>Federalist Papers Response</span></p>
+        <dl class="tile-meta">
+          <div><dt>Due</dt><dd>Tue, Jan 5 · 11:59 PM</dd></div>
+          <div><dt>Size</dt><dd class="soft">Not started</dd></div>
+          <div><dt>Last edited</dt><dd>Dec 4</dd></div>
+        </dl>
+      </article>
+
+      <article class="tile glass thin">
+        <div class="tile-top">
+          <div class="pages">
+            <div class="mp"><i class="t" style="width:44%;margin-bottom:8.5px"></i><div class="tx" style="--n:6;--cut:40%"></div><div class="tx" style="--n:7;--cut:26%"></div><div class="tx" style="--n:5;--cut:0%"></div></div>
+            <div class="mp"><div class="tx" style="--n:2;--cut:50%"></div><div class="tx" style="--n:7;--cut:35%"></div><div class="tx" style="--n:6;--cut:55%"></div><div class="tx" style="--n:5;--cut:0%"></div></div>
+            <div class="mp"><div class="tx" style="--n:4;--cut:46%"></div></div>
+          </div>
+          <span class="chip progress"><span class="pip"></span>In progress</span>
+        </div>
+        <h2>College Essay, Draft 3</h2>
+        <p class="tile-for none"><span class="cls"><span class="cdot"></span>No class</span><svg class="i"><use href="#i-arrow-right"/></svg><span>Not linked</span></p>
+        <dl class="tile-meta">
+          <div><dt>Due</dt><dd class="soft">No due date</dd></div>
+          <div><dt>Size</dt><dd>648 words · 2.2 pages</dd></div>
+          <div><dt>Last edited</dt><dd>Dec 2</dd></div>
+        </dl>
+      </article>
+
+    </div>
+  </main>
+
+  <nav class="dockbar" aria-label="Tools">
+    <div class="dock glass">
+      <a class="on" href="1-documents.html"><svg class="i"><use href="#i-doc"/></svg>Documents</a>
+      <a href="3-slideshow.html"><svg class="i"><use href="#i-slides"/></svg>Slideshows</a>
+      <a href="4-copilot.html"><svg class="i"><use href="#i-copilot"/></svg>Copilot</a>
+      <a href="#"><svg class="i"><use href="#i-drop"/></svg>Watermarks</a>
+      <span class="sep"></span>
+      <a class="util" href="#"><svg class="i"><use href="#i-sync"/></svg>Canvas<span class="badge"></span></a>
+      <a class="util" href="#"><svg class="i"><use href="#i-shield"/></svg>Admin</a>
+    </div>
+  </nav>
+
+</div>
+</body>
+</html>
