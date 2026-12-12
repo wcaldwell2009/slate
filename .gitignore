@@ -4,3 +4,15 @@ dist/
 *.db
 *.db-journal
 .env
+
+# Mac clutter
+.DS_Store
+# Settings with secrets: any .env file except the example
+.env.*
+!.env.example
+# Logs and Python leftovers
+*.log
+__pycache__/
+.venv/
+# Claude Code's own per-device settings (the shared .claude/settings.json IS committed)
+.claude/settings.local.json

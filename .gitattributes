@@ -1,0 +1,6 @@
+# The same line endings on every device (the Mac and the Windows PC).
+* text=auto eol=lf
+# Windows-only scripts keep Windows line endings: cmd.exe and wscript expect them.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.vbs text eol=crlf

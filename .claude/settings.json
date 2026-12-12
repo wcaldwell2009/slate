@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py=python3; command -v python3 >/dev/null 2>&1 || py=python; \"$py\" -I \"${CLAUDE_PROJECT_DIR:-.}/scripts/github_sync.py\" check",
+            "shell": "bash",
+            "timeout": 60,
+            "statusMessage": "Checking GitHub for changes from other devices"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py=python3; command -v python3 >/dev/null 2>&1 || py=python; \"$py\" -I \"${CLAUDE_PROJECT_DIR:-.}/scripts/github_sync.py\" push",
+            "shell": "bash",
+            "timeout": 150,
+            "statusMessage": "Updating the GitHub copy"
+          }
+        ]
+      }
+    ]
+  }
+}

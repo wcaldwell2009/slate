@@ -1,5 +1,145 @@
 # What's been built — plain English
 
+## 2026-12-12 — Slate is on the PC too
+
+The whole project folder is now on your PC's desktop as well, as a folder
+called School Tracker. The Mac and the PC keep each other up to date through
+your private GitHub copy: whenever you send a message to Claude Code in that
+folder, it first brings in anything changed on the other computer, and after
+every reply it uploads what changed. Your Slate data, drafts and Canvas
+connection stay on each computer and never travel, so each one has its own.
+
+There's an older copy of Slate on the PC in Desktop, Projects, School Tracker.
+It has a little work from the start of September that never made it to
+GitHub. I left it exactly as it was; the copy on the desktop is the connected
+one.
+
+Also, the behind-the-scenes Claude calls (the Instructions list, the slide
+outline, Get unstuck and notes) now ignore your personal Claude settings, the
+same way Ask Claude already did, so they can't pick up the new syncing.
+
+## 2026-12-10 — The new design is in, with colour schemes and a Settings page
+
+Slate now looks like Aurora, the design you picked. Every screen was redone:
+the dark glowing background, the slim sidebar, your documents and slideshows
+as cards, the writing page, the slideshow maker, the hand-in screen, Canvas,
+Admin and Watermarks. The copilot inside Slate got the same look. The fonts
+are built in, so it still works with no internet.
+
+**Settings** is new, in the sidebar under Canvas. On it you can:
+
+- pick one of six colour schemes. Aurora is the original. Serika, Rosé Pine,
+  Catppuccin, Nord and Gruvbox are the best-loved Monkeytype themes, with the
+  colours adjusted so all text stays easy to read. Each one has a dark and a
+  light version, and you can click either side of a scheme to try it;
+- choose Dark, Light, or Match my computer (it follows your Mac when it
+  switches between light and dark);
+- turn the background glow down to Soft or Off;
+- set the name that goes on your papers;
+- turn spell check on or off in the editor;
+- choose which file type the hand-in screen starts on, for documents and for
+  slideshows;
+- choose whether Ask Claude opens with every document;
+- turn the hourly Canvas check on or off.
+
+Changes save the moment you make them, and the copilot changes colour along
+with Slate.
+
+**Ask Claude moved.** It is no longer a box in the bottom-right corner. It
+opens as a column on the left, next to the sidebar, and the button to open it
+sits in the sidebar under the tools.
+
+**Starting a document is quicker.** The Documents and Slideshows pages show
+"Start one for" buttons for your next few Canvas assignments that don't have
+a document yet. Click one to start a document already linked to that
+assignment.
+
+**Two problems found while doing this, both fixed:**
+
+- **Canvas stopped accepting Slate's token on September 23**, so nothing new
+  has come in since then. Slate never showed it: there was just a line in a
+  log file every hour. Now the dot on the Canvas icon turns orange, the
+  Documents page says "Canvas isn't answering", and the Canvas page explains
+  what happened and gives you a box to paste a new token into. Slate also
+  checks Canvas a few seconds after it opens, so a problem like this shows
+  up straight away. **You need to make a new token in Canvas (Account →
+  Settings → New Access Token) and paste it on the Canvas page.**
+- **Ask Claude could not start when Slate was opened from the Desktop
+  icon.** The icon starts Slate without the folder Claude Code lives in, so
+  every Claude feature failed there. Slate now finds Claude Code itself,
+  however it was opened.
+
+Also fixed in the copilot: the first few words of every reply were being
+dropped while it was typing.
+
+## 2026-12-10 — Colour choices for the Aurora design
+
+You picked Aurora, so there are now six colour versions of it to choose
+from. Everything else about them is identical — same layout, same type,
+same screens — only the colours change:
+
+1. **Original** — the violet, pink and orange you picked.
+2. **Glacier** — deep navy with blue and icy cyan.
+3. **Borealis** — green and teal like the northern lights, with a little violet.
+4. **Ember** — warm: dark brown with orange and gold.
+5. **Moonlight** — no colour at all: black, white and silver.
+6. **Daylight** — the same design in light mode, keeping the original colours.
+
+They are in `design-options/Aurora colour schemes/`, each with the same four
+screens, plus one sheet with all six side by side. Nothing in the app itself
+has changed yet — that happens once you pick.
+
+## 2026-12-10 — Six new looks for Slate to choose from
+
+Slate is getting a completely new design, and nothing about the old one is
+being kept: not the dark grey and green colours, not the sidebar, not the
+look of any part. Before building it, there are six finished-looking
+options to pick from, each showing the same four screens (your documents,
+writing a paper with Claude open, making a slideshow, and the copilot):
+
+1. **Paper** — light and calm, like a printed page.
+2. **Glass** — Apple-style frosted glass, with a dock at the bottom.
+3. **Command** — black, dense and fast, built around the keyboard.
+4. **Bento** — bright, every tool its own colour, rounded tiles.
+5. **Poster** — loud and bold, thick black outlines and flat colours.
+6. **Aurora** — dark with a soft glow, Claude's chat on the left and your
+   work on the right.
+
+They're in the `design-options` folder inside the Slate folder. Nothing in
+the app has changed yet — the real rebuild starts once one is picked.
+
+## 2026-12-09 — The copilot's "API Error: connection reset" is fixed
+
+**What was wrong.** It wasn't your internet. Every time the copilot does a
+step it sends the whole conversation back to Claude, and your lab chat had
+grown huge: 113 screenshots and two big PDFs, about 19 MB sent on every
+single step. That is too much to push through, so the connection kept
+dropping and it gave up.
+
+**Chats now keep themselves light, three ways.**
+
+- When a chat gets long, the copilot pauses for a moment, writes itself a
+  summary of what has happened so far, and carries on from that. You'll see
+  "This chat is getting long — tidying it up so it stays quick."
+- When you come back to a chat, old screenshots and already-read PDF pages
+  are cleared out of what gets sent (the newest two screenshots stay). It
+  works on a copy, so nothing of yours is changed or deleted, and it can
+  always take a new screenshot or reopen a file if it needs one.
+- If the connection still drops, it no longer just shows an error. It
+  lightens the chat and sends your message again by itself; if that fails
+  too, it starts the chat fresh from its notes and carries on. Only if all
+  of that fails do you get one plain sentence saying what to do, and it can
+  tell "no internet" apart from "this chat got too heavy".
+
+Your lab chat is already covered: the next message you send it will take a
+minute or two while it tidies up, and then it should be quick again. It
+still knows where the lab had got to (checked on a copy of the chat, so the
+real one was not touched).
+
+One thing to know: a very long PDF is still heavy every time the copilot
+opens it. It now saves the parts it needs to its memory instead of reopening
+the whole file.
+
 ## 2026-11-04 — The copilot stops forgetting
 
 **A chat picks up exactly where it left off.** Before, whenever the copilot

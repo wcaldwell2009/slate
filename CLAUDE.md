@@ -1,14 +1,14 @@
 # Slate — School Tracker App — Project Handoff
 
 ## Last Updated
-2026-11-04 (round 76 — copilot memory: resumes real sessions, shared project memory, no CLAUDE.md leak)
+2026-12-12 (round 79 — connected to the PC: a second working copy on the PC desktop, kept in step through GitHub by hooks; the hidden Claude helpers now skip project settings)
 
 ## What this project is
 Slate is a **local desktop app** that helps Will with school work. **As of
 round 74 it is a set of tools, not a Canvas dashboard.** The sidebar has four
 sections — **Documents** (write a paper), **Slideshows** (make a PowerPoint),
-**Copilot** (drive a browser), **Watermarks** — plus **Canvas** (connect) and
-**Admin** as small utilities at the bottom. In Documents/Slideshows you make a
+**Copilot** (drive a browser), **Watermarks** — plus **Canvas** (connect),
+**Settings** (round 78) and **Admin** as small utilities at the bottom. In Documents/Slideshows you make a
 project, pick the Canvas class + assignment it is for (which pulls the
 instructions in), talk to the on-page Claude about it, and hand it in. Projects
 save and are listed to come back to. Everything runs and stores on Will's own
@@ -30,6 +30,42 @@ and paces — Will always does the actual work.
 - **Will** — owner/operator, non-technical. The only user today; as of round 20
   he wants friends to be able to sign in from their own laptops (see round 20 —
   the accounts exist, the sharing does not).
+
+## Where things run
+- **The Mac** (`~/Desktop/School Tracker`) and **the PC** (`C:\Users\toast\OneDrive\Desktop\School Tracker`,
+  the real folder on the PC desktop, Windows, `squilliam` on Tailscale) are equal working copies. GitHub
+  (`wcaldwell2009/slate`, private) keeps them in step.
+- Each device has its own git-ignored files (`.env`, `data/`, installed dependencies). Never copy them between
+  machines. Each copy's `data/slate.db` is that machine's own Slate; drafts do not travel.
+- From the Mac, `ssh pc` reaches the PC (PowerShell 5.1, user `toast`). Anything that needs GitHub on the PC over SSH
+  goes through the content automation project's desktop helper, from `C:\ContentAutomation`:
+  `ssh pc "cd C:\ContentAutomation; .\.venv\Scripts\python.exe -I -m contentauto.desktop <command...>"`.
+- From the PC, `ssh mac` reaches the Mac (zsh, Will's account) when Remote Login is on. An SSH session there doesn't
+  load the shell settings: put `$HOME/.local/bin` (gh, claude, node) on PATH first.
+- **An older PC copy also exists**, `C:\Users\toast\OneDrive\Desktop\Projects\School Tracker`, with 4 commits
+  that never reached GitHub — see round 79. It is not connected; the desktop copy is the PC's working copy.
+
+## The GitHub routine (runs by itself)
+Two hooks in `.claude/settings.json` run `scripts/github_sync.py` on every device:
+- **On every message Will sends** (`check`): new commits on `main` from the other device come in by themselves when
+  that's a plain fast-forward; anything else is described in a "GitHub check" note for Claude to sort out.
+- **After every reply** (`push`): if anything is uncommitted, Claude is sent back once to commit it; then the commits
+  go up. Anything that looks like a key, a saved secret from `.env` or Will's personal email is held back.
+
+What Claude does each message, without being asked:
+1. Read the "GitHub check" note; if something came in, tell Will briefly. No note at all means the hooks aren't
+   running: ask Will to reopen Claude Code in this folder, and until then pull, commit and push by hand.
+2. If the message matters for the project, add one line to "Recent messages" in `PICKUP.md` (newest first, last 20).
+3. Commit what belongs in the project. Standing OK (Will, 2026-12-12): commit and push to the private repo after
+   every reply that matters.
+
+**Slate's own hidden `claude` calls must never load these hooks.** Every spawn passes `--setting-sources ''`
+(claude.js, simplify.js, outline.js, unstuck.js, notesAI.js; the copilot uses `settingSources: []`). Several run
+with the project folder as their cwd, so without it a background Instructions call would pull and push. A smoke
+test greps for it. Any new hidden call needs the same flag.
+
+## Starting a session
+When Will opens with "hi" or similar: read `PICKUP.md`, give a short recap, and ask what he wants to do.
 
 ## Current Status
 **Installed as a real app on Will's machine; 49 rounds of features done (through 2026-08-15).**
@@ -196,9 +232,10 @@ parsing JSON out of the reply; the cwd was only half of it. **`viaCli` in
 claude.js now passes `--setting-sources ''`** (`NO_PERSONAL_SETTINGS`), verified
 both ways — with the flag a bare question answers straight, without it the
 greeting is back. A smoke test asserts the flag is on the args the spawn uses.
-**simplify.js, outline.js, unstuck.js and notesAI.js still have their own older
-copies of the spawn and are still exposed** — they all parse JSON so nothing
-shows, but the fix belongs there too. Offered to Will, not done.
+**simplify.js, outline.js, unstuck.js and notesAI.js had their own older
+copies of the spawn and were still exposed** until round 79, when this folder
+gained GitHub sync hooks and the fix stopped being optional: all four pass the
+flag now, pinned by a smoke test.
 
 **`askCli` (new, in claude.js) skips the API transport on purpose.** `viaApi`
 sends a bare message with no tools, so an `ANTHROPIC_API_KEY` in the environment
@@ -240,6 +277,279 @@ in the prompt as the student's work to critique, never to improve.
 Node (here, inserting a conversation straight into the shots database) before
 the page is photographed, because that server runs with `SLATE_NO_AI=1` and
 cannot have a conversation of its own.
+
+**Round 77 — "API Error: connection reset" on every copilot message
+(2026-12-09).** Will: "every time I try to have the copilot do something it
+says api error: connection reset." **It was the size of the chat, not the
+network.** Claude Code re-sends the whole conversation on every step, and
+round 76 made a chat resume its real session for ever — so his lab chat
+(session `1f39dad1-…`, the 3.2.2 Baseline Network Traffic lab) had grown to
+a 37 MB session file: 404k tokens, 113 screenshots (~10 MB of base64) and
+two PDFs opened with Read (the 58-page one is 4.8 MB / ~100k tokens EVERY
+time it is opened). About 19 MB went up on every step; at his ~2 MB/s
+upload the request is reset or never gets a first byte. All 139 `api_error`
+lines in that session were from Dec 9 — none before it crossed that size.
+The 1M-context model's default auto-compact never fired.
+
+Three layers, all in `browser-copilot/`:
+
+1. **Chats summarise themselves.** `COMPACT_WINDOW` in lib/claude.js (150k,
+env `COPILOT_COMPACT_WINDOW`) is passed BOTH ways — `settings:
+{autoCompactEnabled, autoCompactWindow}` and env
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW` — because the session runs with
+`settingSources: []`. **The window's floor is 100k and the trigger is
+window − 33k** (150k → 117k; read back with `query.getContextUsage()`).
+`system/status compacting` and `compact_boundary` become `tidying`/`tidied`
+events; the page shows a `notice` line.
+2. **A returning chat resumes a LIGHTENED COPY.** `lib/slim.js`:
+`lighten()` forks the session (`forkSession`) and rewrites the FORK's JSONL
+with every base64 image/document block replaced by a one-line note, keeping
+the newest `KEEP_IMAGES` (2) screenshots. **The original session file is
+never modified.** The copy's id goes in the chat file as `sessionId` +
+`ownSession` (`chats.update`, which also keeps `ctx`, the last known
+context size), and only copies this app made are ever deleted
+(`slim.discard`). On his real session: 37.3 MB → 2.5 MB, every line still
+valid JSON, idempotent.
+3. **A dropped request recovers instead of printing an error.** `recover()`
+in server.js, for a `turn_done.apiError` matching `DROPPED`: lighten +
+re-send the same message → if that fails too and the chat is heavy
+(`HEAVY_TOKENS`/`HEAVY_BYTES`), a fresh session handed the transcript +
+re-send → otherwise ONE plain sentence. `online()` (HEAD api.anthropic.com,
+5s) tells "no internet" apart from "too heavy". **An API failure arrives as
+an ordinary assistant message** — `error` set, model `<synthetic>`, text
+"API Error: …" — and used to be shown and SAVED as Claude's words; it is
+now held in `turnError` and never reaches the transcript.
+`CLAUDE_CODE_MAX_RETRIES` is honoured by the SDK (set to 6) and bounds how
+long a dead connection is waited on.
+
+**Session JSONL facts worth keeping:** a screenshot is stored TWICE per line
+(`message.content[].content[]` of the tool_result and `toolUseResult[]`); a
+Read PDF is a `document` block plus `toolUseResult.file.base64`. **A dying
+claude process writes one last line to its session file on exit, which
+re-creates a file deleted a moment earlier** — so `slim.discard` deletes
+twice (now and 6s later) and the rig sweeps twice. Two tiny stray rig
+sessions landed beside his real ones from exactly that and were removed by
+hand, checked by content first.
+
+**Not fixed, offered:** a long PDF opened with Read is still ~100k tokens a
+time. The prompt now tells it to save what it needs with `remember` rather
+than re-open the file; a lighter text-only PDF reader would be the real fix.
+
+Verified: `npm run check:longchat:live` (in browser-copilot/; throwaway
+server + temp dirs; phases A settings, B tidy, C lighten on return, D
+recover with 1/2/3 forced drops via `COPILOT_TEST_DROP_NEXT`, E dead API,
+F a real oversized session, read-only) — all green on haiku. F on sonnet
+against his real lab session came back on a 2.6 MB copy, tidied itself to
+~20k tokens and said correctly where the lab had got to; the real file was
+byte-identical afterwards and the rig's copy was removed. Copilot on 4321
+restarted clean (env -i, round 69 rule). The Windows copy needs `git pull`
++ a copilot restart to get this. Not committed.
+
+**Round 77b — six redesign options, waiting on Will's pick (2026-12-09/10).**
+Will: scrap EVERY part of the current UI — "the color scheme, layout, and
+the look of each" — research what similar apps do, show at least five
+designs as screenshots in their own folder, then PAUSE until he picks.
+**Nothing in `public/` (Slate) or `browser-copilot/public/` has changed
+yet.** The options live in `design-options/` at the repo root: `Option 1 -
+Paper` (light editorial, serif, masthead nav), `2 - Glass` (Apple Liquid
+Glass, floating dock), `3 - Command` (black, dense, keyboard-first, tab
+strip + command bar), `4 - Bento` (bright colour-coded tiles, pill nav),
+`5 - Poster` (neo-brutalist, cream + thick black outlines, folder tabs),
+`6 - Aurora` (dark glow, AI-first: chat column left, work canvas right).
+Each folder has the same four screens — Documents, Writing (Ask Claude
+open), Slideshow, Copilot — built from one shared content brief so they
+compare fairly, plus `All six side by side.png` at the top.
+
+`design-options/_mockup-source/` is what to build FROM once he picks: each
+direction's static HTML + `style.css`, `BRIEF.md` (the shared content and
+rules), `directions/*.md` (the art direction per option), `shoot.mjs`
+(throwaway headless Chrome on an OS-assigned port, own temp profile, never
+9222; exact 1440x820 viewport at 2x; warns when a page overflows the window
+or a font fails; env `SHOT_OUT`/`SHOT_SCALE`/`SHOT_W`/`SHOT_H`) and
+`overview.mjs` (the side-by-side sheet). **The mockups load Google Fonts
+over the network — the real build must bundle the fonts locally** (Slate is
+offline, zero-dependency). Slate's UI rules carry into the build: no emoji
+(inline SVG icons), a prefix per component, escape untrusted text, and
+photograph every screen with `npm run shots`.
+
+**Process note:** the six were drawn by parallel subagents. The first run
+died when the laptop lid closed (an agent loses everything not yet on
+disk), the second hit the Fable usage limit and Will switched the session
+to Opus to finish. The brief's "Save as you go" section — write page by
+page, shoot each before the next — is why the second cut-off lost nothing.
+`caffeinate -i -t 7200` keeps the Mac awake for long background runs, but
+only with the lid open.
+
+**Round 77c — Will picked Aurora; six colour schemes for it (2026-12-10).**
+Will: "aurora is easily the best. give me a few color scheme options." Six
+are in `design-options/Aurora colour schemes/` (same four screens each,
+plus `All six schemes side by side.png`): 1 Original (violet/pink/orange),
+2 Glacier (navy, blue, ice-cyan), 3 Borealis (green/teal, a little
+violet), 4 Ember (dark brown, orange, gold), 5 Moonlight (black, white,
+silver), 6 Daylight (light mode with the original glow colours). Layout,
+type and spacing are identical — only colours change.
+
+**They are generated, not hand-drawn:** `_mockup-source/recolor.mjs`
+writes `_mockup-source/aurora-<scheme>/` from `aurora/` (never edits it).
+Every colour literal in the CSS and the four pages is sorted into a family
+(night background, ink, or one of six accent hues) and moved to the
+scheme's colour for that family in OKLCH, so tints stay tints and shades
+stay shades. **Not Slate's colours, never recoloured:** pure white/black
+and the fake scholarship website inside the copilot's live view (`KEEP`).
+Daylight is a different transform (`lightifyCss`): colours are moved by
+what they draw — white glass becomes frosted white panels, white hairlines
+become dark ones, pale text tints become deep shades, black shadows soft.
+**Button labels sit on the accent gradient**: white needs about the
+original's 3.5:1, so schemes with lighter accents get the gradient
+deepened (`deepen()`, same hues) and Ember/Moonlight, whose gold/silver
+would turn muddy, get dark labels instead (`onGrad`, which also darkens the
+logo's S). `schemes-overview.mjs` builds the comparison sheet. **When the
+real build happens, these become CSS variables** — Aurora's stylesheet
+hard-codes many colours today, which is why a recolouring script was
+needed at all; the real `public/` should take the chosen scheme as a
+`:root` block so swapping later is one block.
+
+**Round 79 — connected to the PC (2026-12-12).** Will ran `/connect-pc`:
+"connect and put the files on my desktop on the pc". The PC copy is
+`C:\Users\toast\OneDrive\Desktop\School Tracker`, a clone of
+`wcaldwell2009/slate`; `scripts/github_sync.py` and the two hooks in
+`.claude/settings.json` keep both copies in step (see "The GitHub routine"
+near the top). `.gitattributes` makes every text file LF on both machines,
+except `.bat`/`.cmd`/`.vbs`, which stay CRLF because cmd.exe and wscript
+expect it. The PC's copy got `npm ci` in `browser-copilot\` and its own
+`.env` from `.env.example` (empty values, harmless: the settings table wins
+over env and `||` skips empty strings in `getConfig`).
+
+**THE HOOKS MADE THE ROUND 51 LEAK URGENT, SO IT IS FIXED NOW.** simplify.js,
+outline.js and unstuck.js spawn `claude -p` with no cwd — the project folder —
+and notesAI.js inside `data/`, all under the new `.claude/settings.json`.
+Without `--setting-sources ''`, every hidden Instructions / outline / unstuck /
+notes call would have run the GitHub check and the push hook (which can send a
+Claude back to commit). All four pass it now, like claude.js. Checked that the
+installed Claude Code still accepts the flag (`claude --help`).
+
+**THE OLDER PC COPY HAS UNPUSHED WORK.** `C:\Users\toast\OneDrive\Desktop\
+Projects\School Tracker` is 4 commits ahead of GitHub, never pushed:
+d01dbf8 "Rounds 54-56: PDF reader, tests on Today, chat sources", e064247 (a
+merge of the Mac's rounds 57-60), e18b5f1 "Copilot tab works on Windows;
+split SLATE_START_APPS off SLATE_OPEN", 679ea11 (a note fix), dated
+2026-08-31/09-01. `SLATE_START_APPS` exists nowhere in this repo, so that
+work never arrived here. Its `data\slate.db` (last written 2026-08-21) is the
+PC's old workshop data, probably with a Canvas token. **Left untouched; do not
+delete it or push from it without Will.** Nobody has checked yet whether any
+of it is still worth bringing over (Today was removed in round 74).
+
+PC facts: gh holds the wcaldwell2009 login (active) and one other; Python
+3.14; Node 24.17; Windows Terminal; the installed app in
+`%LOCALAPPDATA%\Slate` is build 7 from 2026-08-15.
+
+**Round 78 — the Aurora build, colour schemes, Settings (2026-12-10).**
+Will: "take the best color schemes from [Monkeytype]. in the app there can
+be a settings feature with any settings that would be useful as well as a
+couple color scheme options. each color scheme should have a dark and light
+mode". Aurora (his 77b pick) is now the real UI of Slate's `public/` AND the
+copilot's `browser-copilot/public/`. Every old screen was replaced, as he
+asked in 77b. Built in a scratch copy, then copied in once green.
+
+**Colours are GENERATED, never hand-edited.** `tools/themes/schemes.js`
+(six schemes: aurora = Slate's own and the default, serika, rose-pine,
+catppuccin, nord, gruvbox; Monkeytype's palettes, colours only, with a
+GPL-3.0 credit on the Settings page) → `npm run themes` (`build.js`) →
+`public/themes.css` + `public/themes.json` + a byte-identical
+`browser-copilot/public/themes.css`. Each scheme × dark/light is a
+`[data-scheme][data-mode]` token block on `<html>` (`:root` = aurora dark);
+`data-glow` = full/soft/off. build.js derives every token in OKLCH and
+nudges text until it meets `MIN` (ink 7, ink2 5, ink3 4.5, accent text
+4.5, labels on the gradient 3.6). **To add or change a scheme: edit
+schemes.js, run `npm run themes`.** Smoke tests pin that the files equal
+`render()`, that the copilot copy is identical, that every scheme has
+every token in both modes, the contrast minimums, and that styles.css
+hard-codes no scheme accent.
+
+**Fonts are bundled** (`public/fonts/` and the copilot's copy: Inter +
+Instrument Serif, woff2, OFL). A smoke test fails on googleapis/gstatic.
+server.js serves `.woff2`.
+
+**Settings** (`renderSettings`, `set-*` classes): Dark / Light / Match my
+computer, glow, scheme tiles (each shows a dark and a light mini; clicking
+a mini picks the mode too), name on papers (the existing `student_name`
+setting), spell check, default hand-in file types, Ask Claude open with
+every document, hourly Canvas check. `src/prefs.js` whitelists every key
+(stored as `pref:<key>` in settings); anything unknown is ignored, and
+`save()` answers `ok:false` with the ignored list. `GET/POST /api/prefs`.
+**The look goes on before first paint**: index.html's head script reads
+`localStorage.slateLook`. `applyLook()` writes the html attributes and
+localStorage, and posts `{type:'slate-look'}` to `#copilot-frame`. The
+copilot only accepts it from `window.parent`, validates every field, and
+also takes scheme/mode/glow from its URL. **autosync off really stops the
+hourly sync** (read on every tick).
+
+**Ask Claude moved.** It is no longer round 51's bottom-right widget. It is
+a left column beside the rail; `body.chat-open .app-work { margin-left }`
+is the lane, still released in render()'s teardown. The closed launcher
+sits in the rail under the tools. It is still a child of `#app` (the
+harness needs it there), placed with CSS anchor positioning
+(`anchor-name: --rail-tools`) plus a fixed `top` fallback.
+
+**Layout:** `render()` sets `app-home` / `app-work` / `app-copilot` /
+`app-page` from `LAYOUT_FOR`. Plain pages (Canvas, Admin, Watermarks,
+Settings) are one centred 960px grid column. It has to be a two-class rule:
+single-class `margin: 0` rules beat auto margins, and that is what had
+them misaligned. The slideshow page is a 3-column grid (strip | slide |
+inspector). A 2-column grid with three children wrapped the inspector
+under the strip. The Documents/Slideshows home has "Start one for" chips
+from `GET /api/canvas/upcoming?kind=` (`api.upcomingForNew`: the soonest
+todo Canvas assignments not yet linked to a project). Library cards need
+two clicks to delete.
+
+**FOUND: CANVAS HAS REFUSED THE TOKEN SINCE 2026-09-23.** Every hourly sync
+logged `Canvas API 401 on /courses` to `~/Library/Logs/slate-launcher.log`
+and nothing else; the UI kept a green dot and "synced Sep 22". Will has to
+paste a NEW token; Slate cannot fix this alone. Now: `runSync` keeps
+`lastSyncError` in memory. Connect failures set it too; a good sync, a
+good connect or disconnecting clear it. `/api/status` returns
+`sync_error`, and `syncTrouble()` in app.js turns it into one sentence:
+rail dot `.warn`, the home sync line, and on the Canvas page an
+`.api-warn` box with a new-token field (`api-new-token`, "Use this token"
+re-POSTs `/api/canvas` with the stored address). **A sync also runs 5s
+after start** (same autosync gate), so a dead token shows at once.
+Disconnect only clears url/token/name; projects are untouched.
+
+**FOUND: THE DESKTOP ICON STARTS SLATE WITHOUT `claude` ON PATH.** Finder's
+PATH is `/usr/bin:/bin:/usr/sbin:/sbin` and Claude Code lives in
+`~/.local/bin`. Since round 71, every hidden `claude -p` (Ask Claude,
+instructions, outline, unstuck, notes) failed with ENOENT whenever Slate was
+opened from the icon. Nobody noticed because his last chat was 2026-09-21.
+`src/claudePath.js` (`addClaudeToPath`), called first thing in server.js,
+appends the folder that holds `claude` only if none is on PATH. Verified
+under the icon's exact env.
+
+**Copilot restyle** (by a subagent, reviewed): index.html/style.css
+rewritten on tokens, all 27 ids kept, SVG sprite icons instead of ✕/✓
+glyphs, `data-ext` on file cards. **Real bug fixed:** the `delta` handler
+appended text before `ensureStreamBubble()`, which resets `streamText`. So
+the first chunk of every streamed reply was missing until the final `text`
+event redrew it. The tab picker now names the real browser ("Opera not
+connected").
+
+**Harness:** shots use `Emulation.setDeviceMetricsOverride` (the window was
+not the viewport: there was a black band). `captureBeyondViewport` is on
+only when the page is taller than the viewport (it duplicated the page
+otherwise). Shots seed a realistic library (`SEED_LIBRARY`) and photograph
+documents/writing/slides in every scheme × mode (`look-*`), plus
+`marks-light`, `copilot-nord-light` and `canvas-trouble`. The last two fake
+state inside the page by swapping `get`. For Will's laptop size use
+`SHOTS_WIDTH=1470 SHOTS_HEIGHT=713`. **A full run can freeze the headless
+Chrome after ~60 heavy captures** (every later step then times out at
+20s); the same steps pass in seconds on their own, so re-run them filtered.
+Drive gained "Settings page" and "Canvas that stopped answering" sections,
+plus `#rail-ping` in the shim. Totals: `npm test` 120 (115 pass + the 5
+round 51c guards), drive api 516 / ui 318, 0 js errors, 69 shots.
+
+Slate on 4173 was restarted clean twice (env -i, Finder's PATH, sandbox
+off). His DB was backed up first to `data/backup-round78-*`; nothing
+migrates. The copilot on 4321 was not restarted: only its public files
+changed and it serves them per request. Not committed.
 
 **Round 76 — the copilot stops forgetting (2026-11-04).** Will: it
 "keeps forgetting previous chats and information I have it save about
@@ -751,7 +1061,7 @@ Verified on the rig with one live haiku turn: attach a file carrying a
 random marker → Claude Reads it and save_documents `echo.txt` containing
 exactly that marker → listed and readable through the API. Plus model
 roundtrip and validation, and traversal-name refusal. `safeName` gotcha for
-later: the Write tool once turned ` -` escapes into RAW control
+later: the Write tool once turned `\x00-\x1f` escapes into RAW control
 bytes in the source — grep for them if the regex ever looks mangled.
 
 **Round 65 — the strip is gone; the dropdown drives the viewer
@@ -1292,7 +1602,7 @@ Browser Copilot has its own PRIVATE repo, `wcaldwell2009/browser-copilot`
 (created via the GitHub API with the keychain credential — `gh` is not
 installed on the Mac and can't be without admin). Plain `git push` works on
 the Mac through the osxkeychain credential; `user.name`/`user.email` are now
-set globally (Will Caldwell / wcaldwell2009@gmail.com). Its `.gitignore`
+set globally (Will Caldwell / his personal email). Its `.gitignore`
 keeps out `node_modules/` and `.claude/`. The Windows `gh.exe` note below is
 Windows-only.
 
@@ -1312,7 +1622,9 @@ now it is also what stops it being published.** Verified at the first commit:
 
 Will is non-technical and does not use git. **He says "save it to github" and
 that means commit + push** — that phrase IS the approval, no need to re-ask.
-Pushing leaves the machine, so a push he did not ask for still needs an OK.
+**Since 2026-12-12 there is also a standing OK** (Will, via connect-pc): commit
+and push to this private repo after every reply that matters; the Stop hook
+does the upload. See "The GitHub routine" near the top.
 
 The repo does expose his school (`jcseagles.instructure.com` appears in
 CLAUDE.md and README.md). Fine while private; it's the thing to raise if he ever
@@ -2611,7 +2923,9 @@ against. Not started yet.
 ## Brand (from /branding)
 - App name: **Slate**
 - Colors: `#14181D` (darkest bg), `#1F252C` (card/surface), `#8CA891` (sage
-  accent), `#E8E6E1` (main text), `#6B7078` (muted text).
+  accent), `#E8E6E1` (main text), `#6B7078` (muted text). **History since
+  round 78:** the UI's colours are per-scheme tokens generated from
+  `tools/themes/schemes.js`; these hexes now live only in the icon/branding.
 - Logo: sage arc mark (`slate-mark-*.svg`) + wordmark. Dark + light versions.
 
 ## External things that need Will (deferred, not blocking the build)
@@ -2624,9 +2938,22 @@ against. Not started yet.
   everything still works. Wire the real API when he says go. Stored in `.env`.
 
 ## Next Recommended Step
-**Both servers are running clean as of 2026-09-04** (Slate 4173, copilot
-4321, copilot Opera up on 9222 with Slate open in it). If either is
-restarted from a Claude Code session, strip the env — see round 69.
+**Round 79: the PC copy is connected** (`Desktop\School Tracker` on the PC).
+Open question for Will: what to do with the older PC copy's 4 unpushed
+commits (round 79 note) — look before anyone deletes that folder.
+
+**Round 78 shipped to the Mac's live Slate; Will has not reacted yet.**
+Ask what he thinks of the build and of the schemes. **He must paste a new
+Canvas token** (Canvas page → the new-token box); until then the "Start one
+for" chips and the assignment picker only know what was synced by
+2026-09-22. After he does, confirm `/api/status` has `sync_error: null` and a
+fresh `last_sync` (read-only). On the Windows PC the build arrives with
+`git pull` + `npm run push`, once he asks for it to be committed.
+
+**Both servers are running clean as of 2026-12-10** (Slate 4173 restarted
+twice in round 78, with env -i and Finder's PATH; copilot 4321 from
+2026-12-09; copilot Opera on 9222). If either is restarted from a Claude
+Code session, strip the env — see round 69.
 
 **Will is setting the copilot up on his Windows PC** (2026-09-02). As of
 round 69b the steps are: in the Slate workshop `git pull`, then
@@ -2645,11 +2972,6 @@ the token lives in the workshop database. He pastes the token on the API tab
 himself, or **asks** for the settings to be copied across; never unasked.
 
 Open, all offered and none refused — just not answered yet:
-- **The personal-settings leak is only fixed in claude.js** (round 51).
-  simplify.js, outline.js, unstuck.js and notesAI.js each spawn their own
-  `claude -p` without `--setting-sources ''`, so Will's working rules are still
-  being injected into those four. Nothing shows today because they all parse
-  JSON, but it is the same bug. One line each.
 - **Fill suggestions** was taken off the slide builder "for now" (round 49). The
   server side is intact; putting it back is one button.
 - **A targetable drive sweep** — `npm run drive week` to run one section instead
@@ -2720,10 +3042,43 @@ Open, all offered and none refused — just not answered yet:
 ## Approval Rules
 - File/code/doc edits: just make them, then explain.
 - Anything leaving the machine (installs from the internet, Canvas/Claude calls
-  with real keys, publishing): explain first, wait for Will's OK.
+  with real keys, publishing): explain first, wait for Will's OK. Exception
+  since 2026-12-12: commits and pushes to the private GitHub repo (standing OK,
+  see "The GitHub routine").
 - Will's instruction in a message IS approval.
 
 ## Activity Log
+- **2026-12-12 (round 79)** — Connected the project to the PC: a second
+  working copy in `Desktop\School Tracker` on the PC, kept in step with the
+  Mac through the private GitHub repo by hooks on every message and reply,
+  tested both ways. The four older hidden Claude helpers now pass
+  `--setting-sources ''` so they can't run those hooks. Found an older PC
+  copy with 4 commits that never reached GitHub; left untouched.
+- **2026-12-10 (round 78)** — Built Aurora into the real app and the
+  copilot: every screen redone, fonts bundled, six colour schemes (Aurora +
+  five Monkeytype favourites, contrast-checked) each with dark and light,
+  and a Settings page (look, name on papers, spell check, default file
+  types, Ask Claude open by default, hourly sync). Ask Claude moved to a
+  left column. Found and fixed two silent failures: Canvas has refused the
+  token since Sep 23 (now shown, with a box for a new token, plus a check
+  on opening), and the Desktop icon started Slate without `claude` on
+  PATH. Fixed the copilot dropping the first chunk of every streamed
+  reply. npm test 120 (115 + 5 guards), drive 516/318, 69 shots.
+- **2026-12-10 (round 77c)** — Will picked the Aurora design. Made six
+  colour schemes for it (Original, Glacier, Borealis, Ember, Moonlight,
+  Daylight) with a recolouring script, checked every button label reads,
+  photographed all 24 screens plus a side-by-side sheet. Waiting on his
+  colour pick before building.
+- **2026-12-10 (round 77b)** — Researched current app design and built
+  six complete redesign options for Slate (Paper, Glass, Command, Bento,
+  Poster, Aurora), four real screens each, all photographed at laptop size
+  into `design-options/`. Waiting on Will's pick before building.
+- **2026-12-09 (round 77)** — Fixed the copilot's "API Error: connection
+  reset": the lab chat had grown to ~19 MB sent on every step (113
+  screenshots, two PDFs). Long chats now summarise themselves, a returning
+  chat runs on a lightened copy (original untouched), and a dropped request
+  retries lighter, then fresh, before saying one plain sentence. Live rig
+  green, including on a copy of his real lab chat; copilot restarted clean.
 - **2026-11-04 (round 76)** — Copilot memory: chats resume their real
   saved session after restarts (documents it read stay remembered),
   attachment paths are kept, a shared project memory + other-chats overview
