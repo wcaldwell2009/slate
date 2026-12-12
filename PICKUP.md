@@ -1,6 +1,6 @@
 # Pick up here
 
-Last updated: 2026-12-12, on Will's Mac.
+Last updated: 2026-12-12, on Will's PC.
 
 This page always says where the project stands. Claude updates it and uploads it to GitHub after every message that
 matters, and checks GitHub for changes made on the other device before each reply, so it's the latest word whether
@@ -20,6 +20,8 @@ Newest first: one line for each message that matters for the project (what Will 
 answered), so whichever device Will uses next knows what was just said. The last 20 stay here; git history has the
 rest. Never a password, a key or a personal detail.
 
+- **2026-12-12, PC.** First Claude Code session in the PC folder: the GitHub check note arrived, so the hooks work here.
+  Claude read the handoff files and confirmed the copy is in step. Nothing was deployed or published.
 - **2026-12-12, PC.** This copy was connected from the Mac and tested: it received the commit from the Mac and uploaded this one.
 - **2026-12-12, Mac.** Will asked to connect this project to his PC and put the files on the PC desktop. Claude set
   up the GitHub copy, the hooks and the PC's copy (`Desktop\School Tracker`), and tested the round trip. The hidden
